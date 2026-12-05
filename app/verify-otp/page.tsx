@@ -9,6 +9,8 @@ import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { motion } from 'framer-motion';
 
+import { useAuthStore } from '@/store/authStore';
+
 function VerifyOtpContent() {
     const { t } = useTranslation();
     const router = useRouter();
@@ -87,13 +89,25 @@ function VerifyOtpContent() {
         setIsLoading(true);
         setError(null);
         try {
-            await authApi.verifyOtp(email, verificationCode);
+            const res = await authApi.verifyOtp(email, verificationCode);
             const redirectParam = searchParams.get('redirect');
-            const loginUrl = redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login';
-            setIsSuccess(true);
-            setTimeout(() => {
-                router.push(loginUrl);
-            }, 3000);
+
+            if (res.access && res.user) {
+                // Auto login immediately
+                useAuthStore.getState().setAuth(res.user, res.access, res.refresh || '');
+                setIsSuccess(true);
+                const destination = redirectParam || '/';
+                setTimeout(() => {
+                    router.push(destination);
+                }, 1200);
+            } else {
+                // Fallback to login if token not provided
+                const loginUrl = redirectParam ? `/login?redirect=${encodeURIComponent(redirectParam)}` : '/login';
+                setIsSuccess(true);
+                setTimeout(() => {
+                    router.push(loginUrl);
+                }, 2000);
+            }
         } catch (err: any) {
             setError(err.message || t('otp.invalidVerificationCode'));
         } finally {
@@ -131,7 +145,7 @@ function VerifyOtpContent() {
                     </div>
                     <h1 className="text-3xl font-black italic tracking-tighter uppercase mb-4">{t('otp.accountVerified')}</h1>
                     <p className="text-text-secondary max-w-sm mx-auto">
-                        {t('otp.loginToContinue')}
+                        {t('otp.verifiedLoggingIn', 'Account verified! Logging you in...')}
                     </p>
                 </motion.div>
             </div>

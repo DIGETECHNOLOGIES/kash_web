@@ -39,6 +39,7 @@ async function fetchProductData(id: string) {
             uniqueViews: data.unique_views,
             additional_images: data.additional_images,
             shop_image: data.shop_image,
+            slug: data.slug,
         };
     } catch (e) {
         console.error('SSR fetch product error:', e);
@@ -60,7 +61,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const title = `${product.name} | ${formatCurrency(product.price)} - KASH Marketplace`;
     const description = (product.description || '').slice(0, 160) || `Buy ${product.name} on KASH Marketplace for ${formatCurrency(product.price)}. Secure escrow payment with fast delivery in Cameroon.`;
     const fullImageUrl = formatImageUrl(product.images);
-    const productPageUrl = `https://kash.digetech.org/products/${product.id}`;
+    const productPageUrl = `https://kash.digetech.org/products/${product.slug || product.id}`;
 
     return {
         title,

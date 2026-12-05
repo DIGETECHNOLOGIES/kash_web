@@ -27,6 +27,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { Card } from '@/components/common/Card';
+import { ShopAvatar } from '@/components/common/ShopAvatar';
 import { motion } from 'framer-motion';
 import { useCartStore } from '@/store/cartStore';
 import { useAuthStore } from '@/store/authStore';
@@ -62,7 +63,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
 
     const handleAddToCart = () => {
         if (!isAuthenticated) {
-            router.push(`/login?redirect=/products/${product.id}`);
+            router.push(`/register?redirect=/products/${product.id}`);
             return;
         }
         if (product) {
@@ -72,7 +73,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
 
     const handleBuyNow = () => {
         if (!isAuthenticated) {
-            router.push(`/login?redirect=/products/${product.id}`);
+            router.push(`/register?redirect=/products/${product.id}`);
             return;
         }
         if (product) {
@@ -82,9 +83,10 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
 
     const handleShare = () => {
         if (!product) return;
-        const deepLink = getProductShareUrl(product.id);
+        const deepLink = getProductShareUrl((product as any).slug || product.id);
         const shareText = buildProductShareText({
             id: product.id,
+            slug: (product as any).slug,
             name: product.name,
             price: product.price,
             previousPrice: (product as any).previousPrice,
@@ -102,7 +104,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
 
     const handleContactMerchant = async () => {
         if (!isAuthenticated) {
-            router.push(`/login?redirect=/products/${product.id}`);
+            router.push(`/register?redirect=/products/${product.id}`);
             return;
         }
         try {
@@ -124,7 +126,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
 
     const handleChatWithSupplier = async () => {
         if (!isAuthenticated) {
-            router.push(`/login?redirect=/products/${product.id}`);
+            router.push(`/register?redirect=/products/${product.id}`);
             return;
         }
         if (!originalShopId) {
@@ -207,9 +209,12 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
 
                     <div className="flex items-center justify-between mb-6 p-4 rounded-2xl bg-surface border border-border">
                         <div className="flex items-center gap-3">
-                            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                                <Store size={20} className="text-primary" />
-                            </div>
+                            <ShopAvatar
+                                name={product.shopName}
+                                image={(product as any).shop_image || (product as any).shopImage || (product as any).shop?.image}
+                                size="sm"
+                                roundedClassName="rounded-xl"
+                            />
                             <div>
                                 <p className="text-xs text-text-secondary leading-none mb-1">{t('settings.soldBy')}</p>
                                 <Link href={`/shops/${product.shopId}`} className="text-sm font-bold hover:text-primary transition-colors">
@@ -333,7 +338,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
                                 className="rounded-[1.25rem] h-16 text-md font-black italic shadow-lg"
                                 onClick={handleBuyNow}
                             >
-                                {t('product.buyNow')}
+                                {isAuthenticated ? t('product.buyNow') : (t('auth.loginToBuy') || 'Login to buy')}
                             </Button>
                         </div>
 

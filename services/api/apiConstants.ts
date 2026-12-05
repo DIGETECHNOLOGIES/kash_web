@@ -13,6 +13,11 @@ export const API_PATHS = {
     MESSAGING: '/api/messaging',
     WALLET: '/api/wallet',
     PAYMENT: '/api/payment',
+    ADMINISTRATION: '/api/administration',
+} as const;
+
+export const TERMS_ENDPOINTS = {
+    GET_TERMS: `${API_PATHS.ADMINISTRATION}/terms/`,
 } as const;
 
 /**
@@ -29,6 +34,7 @@ export const AUTH_ENDPOINTS = {
     FORGOT_PASSWORD: `${API_PATHS.USERS}/forgot-password/`,
     RESET_PASSWORD: `${API_PATHS.USERS}/reset-password/`,
     GOOGLE_AUTH: `${API_PATHS.USERS}/google-auth/`,
+    APPLE_AUTH: `${API_PATHS.USERS}/apple-auth/`,
 } as const;
 
 /**
@@ -344,4 +350,13 @@ export const WHATSAPP_ASSISTANT_ENDPOINTS = {
     VERIFY_PAYMENT: (transId: string) => `/api/whatsapp-assistant/subscription/verify/${transId}/`,
     WEB_TOKEN_CREATE: '/api/whatsapp-assistant/web-token/create/',
     WEB_TOKEN_EXCHANGE: '/api/whatsapp-assistant/web-token/exchange/',
+} as const;
+
+/**
+ * Search Subscription Endpoints
+ */
+export const SEARCH_SUBSCRIPTION_ENDPOINTS = {
+    STATUS: '/api/v1/products/search-subscriptions/status/',
+    SUBSCRIBE: '/api/v1/products/search-subscriptions/subscribe/',
+    VERIFY_PAYMENT: (transId: string) => `/api/v1/products/search-subscriptions/verify/${transId}/`,
 } as const;

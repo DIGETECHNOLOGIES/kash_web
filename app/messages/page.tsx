@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils';
 import { formatImageUrl, formatCurrency } from '@/utils/formatters';
 import { Modal } from '@/components/common/Modal';
 import { shopApi } from '@/services/api/shopApi';
+import { openSupportWhatsApp, SUPPORT_WHATSAPP_URL } from '@/utils/support';
 import { productApi } from '@/services/api/productApi';
 import { orderApi } from '@/services/api/orderApi';
 import { Button } from '@/components/common/Button';
@@ -494,7 +495,19 @@ export default function MessagesPage() {
     }, []);
 
     // ── Data processing ───────────────────────────────────────────────────────
-    const conversations: Conversation[] = conversationsData?.results || [];
+    const isSupportParticipant = (p: any) =>
+        Boolean(p?.is_support) || p?.role === 'SUPPORT' || p?.name === 'KASH Support' || p?.username === 'support';
+
+    const rawConversations: Conversation[] = conversationsData?.results || [];
+    const conversations: Conversation[] = rawConversations.filter(c => !isSupportParticipant(c.otherParticipant));
+
+    useEffect(() => {
+        if (selectedId && activeConversation?.otherParticipant && isSupportParticipant(activeConversation.otherParticipant)) {
+            openSupportWhatsApp();
+            setSelectedId(null);
+            setMobileView('list');
+        }
+    }, [selectedId, activeConversation]);
     const filteredByRole = conversations.filter(c => {
         if (activeRoleTab === 'all') return true;
         return c.selfRole === activeRoleTab;
@@ -548,6 +561,27 @@ export default function MessagesPage() {
                                 className="bg-transparent border-none focus:ring-0 text-sm w-full"
                             />
                         </div>
+                    </div>
+
+                    {/* WhatsApp Customer Support Action */}
+                    <div className="px-4 py-2 bg-surface border-b border-border/60">
+                        <button
+                            onClick={() => openSupportWhatsApp()}
+                            className="w-full flex items-center justify-between p-2.5 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 transition-all text-left group"
+                        >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="h-8 w-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+                                    <MessageSquare size={16} />
+                                </div>
+                                <div className="min-w-0">
+                                    <div className="text-xs font-black uppercase italic tracking-tight truncate">Customer Support</div>
+                                    <div className="text-[10px] text-text-secondary truncate">Chat with KASH Support on WhatsApp</div>
+                                </div>
+                            </div>
+                            <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                                WhatsApp
+                            </span>
+                        </button>
                     </div>
 
                     {/* Tabs */}

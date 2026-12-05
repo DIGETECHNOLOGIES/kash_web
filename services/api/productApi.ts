@@ -27,6 +27,9 @@ const mapProduct = (p: any): Product => ({
     minQuantity: p.min_quantity || 1,
     quantity: p.quantity || 0,
     location: p.shop_location || p.location || 'Cameroon',
+    latitude: p.latitude != null ? parseFloat(p.latitude) : undefined,
+    longitude: p.longitude != null ? parseFloat(p.longitude) : undefined,
+    distance_km: p.distance_km != null ? parseFloat(p.distance_km) : undefined,
     category: p.category_name || 'General',
     allowReselling: !p.is_resale,
     isResale: Boolean(p.is_resale),
@@ -87,6 +90,10 @@ export const productApi = {
             is_resale?: boolean;
             search?: string;
             page_size?: number;
+            latitude?: number | string;
+            longitude?: number | string;
+            lat?: number | string;
+            lon?: number | string;
         } = {},
         page: number = PAGINATION.DEFAULT_PAGE,
         pageSize: number = PAGINATION.DEFAULT_PAGE_SIZE

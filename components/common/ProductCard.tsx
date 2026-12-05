@@ -43,9 +43,10 @@ export function ProductCard({ product, onAddToCart, onPress, width = '100%', isO
     const handleShare = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        const deepLink = getProductShareUrl(product.id);
+        const deepLink = getProductShareUrl(product.slug || product.id);
         const shareText = buildProductShareText({
             id: product.id,
+            slug: (product as any).slug,
             name: product.name,
             price: product.price,
             previousPrice: (product as any).previousPrice,
@@ -66,7 +67,7 @@ export function ProductCard({ product, onAddToCart, onPress, width = '100%', isO
             className="group relative overflow-hidden p-0 h-full flex flex-col bg-surface dark:bg-surface-dark border border-border dark:border-border-dark rounded-lg"
             style={{ width }}
             hoverable
-            onClick={() => router.push(`/products/${product.id}`)}
+            onClick={() => router.push(`/products/${(product as any).slug || product.id}`)}
         >
             {/* Image Container */}
             <div className="relative aspect-square overflow-hidden bg-background dark:bg-background-dark">
@@ -107,8 +108,15 @@ export function ProductCard({ product, onAddToCart, onPress, width = '100%', isO
 
                 {/* Location */}
                 <div className="mb-1 flex items-center gap-1.5 text-text-secondary dark:text-text-secondary-dark font-bold">
-                    <MapPin size={14} className="text-primary" />
-                    <span className="text-[12px] line-clamp-1 truncate uppercase tracking-tight">{product.location || 'Cameroon'}</span>
+                    <MapPin size={14} className="text-primary shrink-0" />
+                    <span className="text-[12px] line-clamp-1 truncate uppercase tracking-tight">
+                        {product.location || 'Cameroon'}
+                        {product.distance_km != null && (
+                            <span className="text-emerald-600 dark:text-emerald-400 font-extrabold ml-1 lowercase">
+                                • {product.distance_km < 1 ? '< 1 km' : (product.distance_km < 10 ? `${product.distance_km.toFixed(1)} km` : `${Math.round(product.distance_km)} km`)}
+                            </span>
+                        )}
+                    </span>
                 </div>
 
                 {/* Rating */}

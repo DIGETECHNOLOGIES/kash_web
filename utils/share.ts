@@ -11,23 +11,32 @@ function getOrigin(): string {
   return ORIGIN_FALLBACK;
 }
 
-export function getProductShareUrl(productId: string | number): string {
-  return `${getOrigin()}/products/${productId}`;
+export function getProductShareUrl(productOrId: { id?: string | number; slug?: string | null } | string | number): string {
+  if (typeof productOrId === 'object' && productOrId !== null) {
+    const slugOrId = productOrId.slug || productOrId.id;
+    return `${getOrigin()}/products/${slugOrId}`;
+  }
+  return `${getOrigin()}/products/${productOrId}`;
 }
 
-export function getShopShareUrl(shopId: string | number): string {
-  return `${getOrigin()}/shops/${shopId}`;
+export function getShopShareUrl(shopOrId: { id?: string | number; slug?: string | null } | string | number): string {
+  if (typeof shopOrId === 'object' && shopOrId !== null) {
+    const slugOrId = shopOrId.slug || shopOrId.id;
+    return `${getOrigin()}/shops/${slugOrId}`;
+  }
+  return `${getOrigin()}/shops/${shopOrId}`;
 }
 
 export function buildProductShareText(product: {
   id: string | number;
+  slug?: string | null;
   name: string;
   price: number;
   previousPrice?: number | null;
   location?: string | null;
   description?: string | null;
 }): string {
-  const url = getProductShareUrl(product.id);
+  const url = getProductShareUrl(product);
   const description = (product.description || '').trim();
   const descriptionShort = description ? (description.length > 120 ? `${description.slice(0, 120)}...` : description) : '';
   const location = product.location || 'Cameroon';
@@ -38,11 +47,12 @@ export function buildProductShareText(product: {
 
 export function buildShopShareText(shop: {
   id: string | number;
+  slug?: string | null;
   name: string;
   location?: string | null;
   region?: string | null;
 }): string {
-  const url = getShopShareUrl(shop.id);
+  const url = getShopShareUrl(shop);
   const location = shop.location || '';
   const region = shop.region || '';
 

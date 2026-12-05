@@ -144,9 +144,10 @@ export default function ShopManagePage() {
 
     const handleShareShop = () => {
         if (!userShop) return;
-        const deepLink = getShopShareUrl(userShop.id);
+        const deepLink = getShopShareUrl((userShop as any).slug || userShop.id);
         const shareText = buildShopShareText({
             id: userShop.id,
+            slug: (userShop as any).slug,
             name: userShop.name,
             location: userShop.location,
             region: userShop.region,

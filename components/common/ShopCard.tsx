@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { MapPin, Package, Star, ShieldCheck, Share2 } from 'lucide-react';
 import { Shop } from '@/types';
 import { Card } from './Card';
+import { ShopAvatar } from './ShopAvatar';
 import { useTranslation } from 'react-i18next';
 import { formatImageUrl } from '@/utils/formatters';
 import { buildShopShareText, getShopShareUrl, shareOrCopy } from '@/utils/share';
@@ -19,9 +20,11 @@ export function ShopCard({ shop }: ShopCardProps) {
     const handleShare = (e: React.MouseEvent) => {
         e.stopPropagation();
         e.preventDefault();
-        const url = getShopShareUrl(shop.id);
+        const slugOrId = (shop as any).slug || shop.id;
+        const url = getShopShareUrl(slugOrId);
         const shareText = buildShopShareText({
             id: shop.id,
+            slug: (shop as any).slug,
             name: shop.name,
             location: shop.location,
             region: shop.region,
@@ -37,19 +40,9 @@ export function ShopCard({ shop }: ShopCardProps) {
 
     return (
         <Card className="mb-4 overflow-hidden bg-surface dark:bg-surface-dark border border-border dark:border-border-dark p-3" hoverable>
-            <Link href={`/shops/${shop.id}`} className="flex gap-4">
+            <Link href={`/shops/${(shop as any).slug || shop.id}`} className="flex gap-4">
                 {/* Image/Avatar */}
-                <div className="h-20 w-20 rounded-2xl bg-primary/10 overflow-hidden flex-shrink-0 flex items-center justify-center">
-                    {shop.image ? (
-                        <img
-                            src={formatImageUrl(shop.image)}
-                            alt={shop.name}
-                            className="w-full h-full object-cover"
-                        />
-                    ) : (
-                        <span className="text-2xl font-black text-primary italic uppercase">{shop.name.charAt(0)}</span>
-                    )}
-                </div>
+                <ShopAvatar name={shop.name} image={shop.image} size="md" />
 
                 {/* Info */}
                 <div className="flex-1 flex flex-col justify-between min-w-0">

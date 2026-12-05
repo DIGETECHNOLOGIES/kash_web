@@ -25,7 +25,7 @@ export default function CartPage() {
 
     const handleCheckout = () => {
         if (!isAuthenticated) {
-            router.push('/login?redirect=/cart');
+            router.push('/register?redirect=/cart');
             return;
         }
         router.push('/checkout');

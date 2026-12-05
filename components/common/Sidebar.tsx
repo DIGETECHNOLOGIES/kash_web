@@ -274,9 +274,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                             <SectionTitle title={t('sidebar.account')} />
                             <MenuItem icon={User} label={t('sidebar.myProfile')} href="/profile" />
                             <MenuItem icon={Settings} label={t('sidebar.settings')} href="/profile/settings" />
-                            <MenuItem icon={HelpCircle} label={t('sidebar.helpSupport')} href="/support" />
+                            <MenuItem icon={HelpCircle} label={t('sidebar.helpSupport', 'Help & Support')} href="/help" />
                             <MenuItem icon={Info} label={t('sidebar.about')} href="/about" />
-                            <MenuItem icon={CreditCard} label={t('common.pricing') || 'Plans & Pricing'} href="/pricing" />
+                            <MenuItem icon={CreditCard} label={t('common.pricing', 'Plans & Pricing') !== 'common.pricing' ? t('common.pricing', 'Plans & Pricing') : 'Plans & Pricing'} href="/pricing" />
 
                             <div className="mt-8 pt-4 border-t border-border">
                                 {isAuthenticated ? (
@@ -290,7 +290,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                         {t('common.logout')}
                                     </button>
                                 ) : (
-                                    <MenuItem icon={LogOut} label={t('common.login')} href="/login" />
+                                    <MenuItem icon={LogOut} label={t('common.login')} href="/register" />
                                 )}
                             </div>
 

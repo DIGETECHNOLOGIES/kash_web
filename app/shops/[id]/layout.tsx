@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     openGraph: {
       title,
       description,
-      url: `https://kash.digetech.org/shops/${id}`,
+      url: `https://kash.digetech.org/shops/${shop.slug || id}`,
       siteName: 'KASH Marketplace',
       images: [
         {

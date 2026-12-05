@@ -15,6 +15,10 @@ export interface User {
     date_joined?: string;
     first_name?: string;
     last_name?: string;
+    push_notifications_enabled?: boolean;
+    email_notifications_enabled?: boolean;
+    order_updates_enabled?: boolean;
+    is_ambassador?: boolean;
 }
 
 export interface ShopImage {
@@ -24,6 +28,7 @@ export interface ShopImage {
 
 export interface Shop {
     id: string;
+    slug?: string;
     name: string;
     owner?: string | number;
     ownerId: string;
@@ -48,10 +53,14 @@ export interface Shop {
     totalOrders?: number;
     revenue?: number;
     additional_images?: ShopImage[];
+    latitude?: number;
+    longitude?: number;
+    distance_km?: number;
 }
 
 export interface Product {
     id: string;
+    slug?: string;
     shopId: string;
     shopOwnerId: string;
     shopName: string;
@@ -64,6 +73,9 @@ export interface Product {
     minQuantity: number;
     quantity: number;
     location: string;
+    latitude?: number;
+    longitude?: number;
+    distance_km?: number;
     category: string;
     allowReselling: boolean;
     isResale?: boolean;

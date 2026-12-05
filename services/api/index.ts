@@ -9,6 +9,8 @@ export * from './referralApi';
 export * from './notificationApi';
 export * from './paymentApi';
 export * from './reviewApi';
+export * from './whatsappAssistantApi';
+export * from './searchSubscriptionApi';
 export { default as apiClient } from './apiClient';
 export * from './apiConstants';
 export * from './apiErrorHandler';

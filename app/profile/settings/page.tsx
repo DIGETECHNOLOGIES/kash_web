@@ -20,10 +20,13 @@ import {
     ChevronRight,
     ShieldCheck,
     Smartphone,
-    CreditCard
+    CreditCard,
+    MessageSquare,
+    HelpCircle
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { openSupportWhatsApp } from '@/utils/support';
 
 export default function SettingsPage() {
     const { t, i18n } = useTranslation();
@@ -80,14 +83,21 @@ export default function SettingsPage() {
                     sub: mode === 'dark' ? t('settings.appearanceSubDark') : t('settings.appearanceSubLight'),
                     action: toggleTheme
                 },
-                { icon: Bell, label: t('notifications.title'), sub: t('settings.notificationsSub'), href: '/profile/notifications' },
+                { icon: Bell, label: t('notifications.title'), sub: t('settings.notificationsSub'), href: '/settings' },
             ]
         },
         {
-            title: t('settings.supportAbout'),
+            title: t('settings.supportAbout', 'Support & About'),
             items: [
-                { icon: ShieldCheck, label: t('settings.privacy'), sub: t('settings.privacyPolicySub'), href: '/privacy' },
-                { icon: Smartphone, label: t('settings.appVersion'), sub: 'v1.0.0', disabled: true },
+                {
+                    icon: MessageSquare,
+                    label: t('profile.customerService', 'Customer Support'),
+                    sub: '+237 652 296 379 (WhatsApp)',
+                    action: () => openSupportWhatsApp()
+                },
+                { icon: HelpCircle, label: t('sidebar.helpSupport', 'Help & Support'), sub: t('settings.helpSub', 'FAQs & Guides'), href: '/help' },
+                { icon: ShieldCheck, label: t('settings.privacy', 'Privacy Policy'), sub: t('settings.privacyPolicySub', 'How we handle your data'), href: '/privacy' },
+                { icon: Smartphone, label: t('settings.appVersion', 'App Version'), sub: 'v1.0.0', disabled: true },
             ]
         }
     ];

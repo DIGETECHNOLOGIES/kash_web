@@ -1,71 +1,94 @@
 'use client';
 
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card } from '@/components/common/Card';
-import { ScrollText, ShieldCheck } from 'lucide-react';
+import { ScrollText, ShieldCheck, Loader2 } from 'lucide-react';
+import { termsApi, TermItem } from '@/services/api/termsApi';
 
 export default function TermsPage() {
+    const { data, isLoading, error } = useQuery({
+        queryKey: ['terms-and-conditions'],
+        queryFn: () => termsApi.getTerms(),
+    });
+
+    const formatLastUpdated = (dateStr?: string) => {
+        if (!dateStr) return 'Recently updated';
+        try {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', {
+                month: 'long',
+                year: 'numeric',
+                day: 'numeric'
+            });
+        } catch {
+            return dateStr;
+        }
+    };
+
+    const terms: TermItem[] = data?.results || data?.terms || [];
+    const lastUpdated = data?.last_updated;
+
     return (
         <MainLayout>
-            <div className="max-w-4xl mx-auto py-12">
+            <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6">
                 <div className="mb-12">
                     <h1 className="text-4xl font-black italic tracking-tighter uppercase flex items-center gap-4">
                         <ScrollText size={40} className="text-primary" />
                         Terms & <span className="text-primary underline decoration-primary/30">Conditions</span>
                     </h1>
-                    <p className="mt-4 text-text-secondary font-medium">Last updated: January 2024</p>
+                    <p className="mt-4 text-text-secondary font-medium">
+                        Last updated: {isLoading ? 'Loading...' : formatLastUpdated(lastUpdated)}
+                    </p>
                 </div>
 
-                <div className="space-y-8">
-                    <section>
-                        <h2 className="text-2xl font-black italic uppercase mb-4 tracking-tighter">1. Acceptance of Terms</h2>
-                        <Card className="p-6 rounded-3xl bg-surface border-border/60">
-                            <p className="text-text-secondary leading-relaxed">
-                                By accessing and using the KASH platform, you agree to be bound by these Terms and Conditions. KASH is a professional marketplace service operated in Cameroon. If you do not agree with any part of these terms, you must not use our services.
-                            </p>
-                        </Card>
-                    </section>
+                {isLoading ? (
+                    <div className="space-y-6">
+                        {[1, 2, 3, 4].map((i) => (
+                            <div key={i} className="animate-pulse space-y-3">
+                                <div className="h-7 bg-muted rounded-xl w-1/3" />
+                                <div className="h-28 bg-muted/60 rounded-3xl" />
+                            </div>
+                        ))}
+                    </div>
+                ) : error ? (
+                    <Card className="p-8 rounded-3xl border-error/20 bg-error/5 text-center">
+                        <p className="text-error font-bold">Failed to load Terms and Conditions.</p>
+                        <p className="text-sm text-text-secondary mt-1">Please refresh the page to try again.</p>
+                    </Card>
+                ) : (
+                    <div className="space-y-8">
+                        {terms.map((term, index) => {
+                            // Give some visual variety to sections
+                            const isEscrow = term.title.toLowerCase().includes('escrow') || term.title.toLowerCase().includes('protection');
+                            const isDispute = term.title.toLowerCase().includes('dispute') || term.title.toLowerCase().includes('complaint');
 
-                    <section>
-                        <h2 className="text-2xl font-black italic uppercase mb-4 tracking-tighter">2. Buyer Protection (Escrow)</h2>
-                        <Card className="p-6 rounded-3xl bg-primary/5 border-primary/10">
-                            <p className="text-text-secondary leading-relaxed">
-                                All transactions on KASH are protected by our Escrow system. When you pay for an item, the funds are held securely by KASH until you confirm receipt of the item in the specified condition. Funds are released to the seller only after your confirmation or after 48 hours of delivery if no complaint is filed.
-                            </p>
-                        </Card>
-                    </section>
+                            let cardClasses = "p-6 rounded-3xl bg-surface border-border/60";
+                            let textClasses = "text-text-secondary leading-relaxed whitespace-pre-line";
 
-                    <section>
-                        <h2 className="text-2xl font-black italic uppercase mb-4 tracking-tighter">3. Seller Obligations</h2>
-                        <Card className="p-6 rounded-3xl bg-surface border-border/60">
-                            <ul className="list-disc list-inside space-y-3 text-text-secondary italic font-medium">
-                                <li>All sellers must undergo physical and digital ID verification.</li>
-                                <li>Products listed must accurately match their descriptions and images.</li>
-                                <li>Sellers are responsible for ensuring timely delivery via KASH logistics partners.</li>
-                                <li>KASH reserves the right to suspend any seller found listing counterfeit or illegal items.</li>
-                            </ul>
-                        </Card>
-                    </section>
+                            if (isEscrow) {
+                                cardClasses = "p-6 rounded-3xl bg-primary/5 border-primary/20";
+                            } else if (isDispute) {
+                                cardClasses = "p-6 rounded-3xl bg-secondary text-white border-none shadow-xl";
+                                textClasses = "text-slate-300 leading-relaxed whitespace-pre-line";
+                            }
 
-                    <section>
-                        <h2 className="text-2xl font-black italic uppercase mb-4 tracking-tighter">4. User Accounts</h2>
-                        <Card className="p-6 rounded-3xl bg-surface border-border/60">
-                            <p className="text-text-secondary leading-relaxed">
-                                Users are responsible for maintaining the confidentiality of their account credentials. Any activity performed via your account is considered your responsibility.
-                            </p>
-                        </Card>
-                    </section>
-
-                    <section>
-                        <h2 className="text-2xl font-black italic uppercase mb-4 tracking-tighter">5. Complaints and Disputes</h2>
-                        <Card className="p-6 rounded-3xl bg-secondary text-white border-none shadow-xl">
-                            <p className="text-slate-300 leading-relaxed">
-                                In case of any issue with an order, users must file a complaint via the "Request Refund" or "Report" section within 48 hours of delivery. KASH arbitration will review the evidence provided by both parties to reach a fair resolution.
-                            </p>
-                        </Card>
-                    </section>
-                </div>
+                            return (
+                                <section key={term.id || index}>
+                                    <h2 className="text-2xl font-black italic uppercase mb-4 tracking-tighter">
+                                        {term.title}
+                                    </h2>
+                                    <Card className={cardClasses}>
+                                        <p className={textClasses}>
+                                            {term.body}
+                                        </p>
+                                    </Card>
+                                </section>
+                            );
+                        })}
+                    </div>
+                )}
 
                 <div className="mt-16 p-8 rounded-[2.5rem] bg-primary flex flex-col md:flex-row items-center gap-8 text-white shadow-2xl shadow-primary/20">
                     <div className="h-16 w-16 min-w-[4rem] rounded-2xl bg-white/20 flex items-center justify-center">

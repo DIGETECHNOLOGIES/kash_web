@@ -119,7 +119,7 @@ function GoogleSignInInner({
 }
 
 export function GoogleSignInButton(props: GoogleSignInButtonProps) {
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '834012378121-l56fkumhi65o84sj5d8er4qm9ko5jq02.apps.googleusercontent.com';
 
     if (!clientId) {
         return (

@@ -34,6 +34,7 @@ async function fetchShopData(id: string) {
             totalProducts: s.total_products || 0,
             totalOrders: s.total_orders || 0,
             revenue: parseFloat(s.revenue) || 0,
+            slug: s.slug,
         };
     } catch (e) {
         console.error('SSR fetch shop error:', e);
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     const title = `${shop.name} | Verified Shop - KASH Marketplace`;
     const description = (shop.description || '').slice(0, 160) || `Shop online at ${shop.name} on KASH Marketplace. Verified seller with secure escrow payments in ${shop.location || 'Cameroon'}.`;
     const fullImageUrl = formatImageUrl(shop.image);
-    const shopPageUrl = `https://kash.digetech.org/shops/${shop.id}`;
+    const shopPageUrl = `https://kash.digetech.org/shops/${shop.slug || shop.id}`;
 
     return {
         title,

@@ -309,10 +309,10 @@ export function PaymentLinkClient({ code, initialData }: PaymentLinkClientProps)
                                             </p>
                                         </div>
                                         <Button
-                                            onClick={() => router.push(`/login?redirect=${encodeURIComponent(`/pay/${code}`)}`)}
+                                            onClick={() => router.push(`/register?redirect=${encodeURIComponent(`/pay/${code}`)}`)}
                                             className="w-full h-11 rounded-xl font-bold text-xs"
                                         >
-                                            Log In to Pay
+                                            Sign Up to Pay
                                         </Button>
                                         <p className="text-xs text-text-secondary">
                                             New to KASH?{' '}

@@ -15,6 +15,7 @@ import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
 import { motion, AnimatePresence } from 'framer-motion';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
+import { AppleSignInButton } from '@/components/auth/AppleSignInButton';
 
 const schema = yup.object().shape({
     email: yup.string().email('auth.invalidEmail').required('auth.emailRequired'),
@@ -26,6 +27,7 @@ export default function LoginPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const redirectTo = searchParams.get('redirect') || '/';
+    const registerUrl = redirectTo && redirectTo !== '/' ? `/register?redirect=${encodeURIComponent(redirectTo)}` : '/register';
     const { setAuth } = useAuthStore();
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export default function LoginPage() {
                         KASH
                     </Link>
                     <h1 className="text-2xl font-bold tracking-tight">{t('auth.signIn')}</h1>
-                    <p className="text-sm text-text-secondary mt-2">{t('auth.noAccount')} <Link href="/register" className="text-primary font-semibold hover:underline">{t('auth.signUp')}</Link></p>
+                    <p className="text-sm text-text-secondary mt-2">{t('auth.noAccount')} <Link href={registerUrl} className="text-primary font-semibold hover:underline">{t('auth.signUp')}</Link></p>
                 </div>
 
                 <Card className="p-8 shadow-2xl border-white/20 glass rounded-[2.5rem]">
@@ -186,11 +188,14 @@ export default function LoginPage() {
                     <div className="relative flex items-center justify-center my-6">
                         <div className="border-t border-border w-full" />
                         <span className="bg-surface px-3 text-[11px] font-semibold tracking-wider uppercase text-text-secondary absolute">
-                            OR
+                            {t('common.or', 'OR')}
                         </span>
                     </div>
 
-                    {/*<GoogleSignInButton text="Continue with Google" />*/}
+                    <div className="space-y-3">
+                        <GoogleSignInButton text="Continue with Google" />
+                        <AppleSignInButton text="Continue with Apple" />
+                    </div>
 
                     <div className="mt-8 pt-6 border-t border-border">
                         <p className="text-center text-[10px] text-text-secondary leading-relaxed uppercase tracking-tighter">

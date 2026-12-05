@@ -214,13 +214,16 @@ export default function EditProductPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-text-secondary ml-1">Full Description</label>
+                                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-text-secondary ml-1">Full Description *</label>
                                     <textarea
                                         {...register('description')}
                                         rows={6}
                                         placeholder="Describe the technical details and quality of the item..."
                                         className="w-full rounded-[1.5rem] bg-background border-2 border-border/40 p-8 text-sm font-bold focus:border-primary focus:outline-none transition-all shadow-inner min-h-[200px]"
                                     />
+                                    {errors.description && (
+                                        <p className="text-red-500 text-xs font-bold ml-1">{errors.description.message}</p>
+                                    )}
                                 </div>
                             </div>
                         </Card>

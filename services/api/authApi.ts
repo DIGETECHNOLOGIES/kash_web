@@ -30,6 +30,8 @@ interface RegisterResponse {
 interface VerifyOTPResponse {
     detail: string;
     access?: string;
+    refresh?: string;
+    user?: any;
 }
 
 interface PasswordResetResponse {
@@ -65,6 +67,26 @@ export const authApi = {
     },
 
     /**
+     * Authenticate or register with Apple
+     */
+    appleAuth: async (payload: {
+        identity_token: string;
+        name?: string;
+        email?: string;
+        referral_code?: string;
+    }): Promise<GoogleAuthResponse> => {
+        try {
+            const response = await apiClient.post<GoogleAuthResponse>(
+                AUTH_ENDPOINTS.APPLE_AUTH,
+                payload
+            );
+            return response.data;
+        } catch (error: any) {
+            throw handleAPIError(error, 'Apple Auth');
+        }
+    },
+
+    /**
      * Login user with email and password
      */
     login: async (
@@ -92,8 +114,10 @@ export const authApi = {
         email: string;
         username: string;
         password: string;
+        password2?: string;
         number: string;
         location: string;
+        referral_code?: string;
     }): Promise<RegisterResponse> => {
         try {
             const response = await apiClient.post<RegisterResponse>(

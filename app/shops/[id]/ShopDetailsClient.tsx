@@ -12,6 +12,7 @@ import { ProductCard } from '@/components/common/ProductCard';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
 import { Badge } from '@/components/common/Badge';
+import { ShopAvatar } from '@/components/common/ShopAvatar';
 import { Store, MapPin, ShieldCheck, MessageCircle, Share2, Star, Calendar, ChevronLeft } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { formatImageUrl } from '@/utils/formatters';
@@ -49,7 +50,7 @@ export function ShopDetailsClient({ shop }: ShopDetailsClientProps) {
 
     const handleContact = async () => {
         if (!isAuthenticated) {
-            router.push(`/login?redirect=/shops/${shop.id}`);
+            router.push(`/register?redirect=/shops/${shop.id}`);
             return;
         }
         try {
@@ -63,9 +64,10 @@ export function ShopDetailsClient({ shop }: ShopDetailsClientProps) {
 
     const handleShare = () => {
         if (!shop) return;
-        const deepLink = getShopShareUrl(shop.id);
+        const deepLink = getShopShareUrl((shop as any).slug || shop.id);
         const shareText = buildShopShareText({
             id: shop.id,
+            slug: (shop as any).slug,
             name: shop.name,
             location: shop.location,
             region: shop.region,
@@ -93,13 +95,13 @@ export function ShopDetailsClient({ shop }: ShopDetailsClientProps) {
             {/* Shop Header Banner */}
             <div className="relative rounded-[2.5rem] overflow-hidden bg-surface border border-border p-8 lg:p-12 mb-12">
                 <div className="flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
-                    <div className="h-32 w-32 rounded-3xl overflow-hidden bg-background border-2 border-border shadow-2xl flex-shrink-0">
-                        <img
-                            src={formatImageUrl(shop.image)}
-                            alt={shop.name}
-                            className="h-full w-full object-cover"
-                        />
-                    </div>
+                    <ShopAvatar
+                        name={shop.name}
+                        image={shop.image}
+                        size="xl"
+                        roundedClassName="rounded-3xl"
+                        className="border-2 border-border shadow-2xl"
+                    />
 
                     <div className="flex-1 text-center md:text-left space-y-4">
                         <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">

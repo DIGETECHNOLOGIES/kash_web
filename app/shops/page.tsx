@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { shopApi } from '@/services/api/shopApi';
 import { MainLayout } from '@/components/layout/MainLayout';
 import { Card } from '@/components/common/Card';
+import { ShopAvatar } from '@/components/common/ShopAvatar';
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { Search, Store, MapPin, Star, ArrowRight, ShieldCheck } from 'lucide-react';
@@ -65,17 +66,13 @@ export default function ShopsPage() {
                                         {/* Placeholder for banner */}
                                         <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-secondary opacity-50" />
                                         <div className="absolute bottom-0 left-6 translate-y-1/2">
-                                            <div className="h-20 w-20 rounded-2xl bg-surface border-4 border-surface shadow-2xl overflow-hidden flex items-center justify-center relative">
-                                                {shop.image ? (
-                                                    <img src={formatImageUrl(shop.image)} alt={shop.name} className="w-full h-full object-cover" />
-                                                ) : (
-                                                    <div className="w-full h-full bg-primary/10 flex items-center justify-center">
-                                                        <span className="text-4xl font-black italic uppercase text-primary leading-none">
-                                                            {shop.name?.charAt(0) || 'K'}
-                                                        </span>
-                                                    </div>
-                                                )}
-                                            </div>
+                                            <ShopAvatar
+                                                name={shop.name}
+                                                image={shop.image}
+                                                size="md"
+                                                roundedClassName="rounded-2xl"
+                                                className="border-4 border-surface shadow-2xl"
+                                            />
                                         </div>
                                     </div>
 

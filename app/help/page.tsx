@@ -7,6 +7,7 @@ import { Card } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
 import { ChevronLeft, LifeBuoy, MessageSquare, BookOpen, ExternalLink, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { SUPPORT_WHATSAPP_URL } from '@/utils/support';
 
 export default function HelpPage() {
     const router = useRouter();
@@ -40,9 +41,16 @@ export default function HelpPage() {
                     <Card className="p-8 rounded-[3rem] border-none bg-primary text-white shadow-2xl relative overflow-hidden group">
                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl" />
                         <MessageSquare size={48} className="mb-6 opacity-80" />
-                        <h3 className="text-2xl font-black italic uppercase italic tracking-tight mb-4">Live Support</h3>
-                        <p className="text-sm text-white/80 leading-relaxed font-bold italic mb-8">Chat directly with our support team for urgent issues.</p>
-                        <Button className="w-full bg-white text-primary rounded-2xl h-14 font-black uppercase italic tracking-widest hover:bg-white/90">Start Chat</Button>
+                        <h3 className="text-2xl font-black italic uppercase tracking-tight mb-4">Live Support</h3>
+                        <p className="text-sm text-white/80 leading-relaxed font-bold italic mb-8">Chat directly with our support team on WhatsApp (+237 652 296 379) for urgent issues.</p>
+                        <a
+                            href={SUPPORT_WHATSAPP_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center w-full bg-white text-primary rounded-2xl h-14 font-black uppercase italic tracking-widest hover:bg-white/90 transition-all text-center"
+                        >
+                            Start WhatsApp Chat
+                        </a>
                     </Card>
 
                     <Card className="p-8 rounded-[3rem] border-none bg-surface shadow-xl relative overflow-hidden group">

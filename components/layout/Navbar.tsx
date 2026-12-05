@@ -73,7 +73,7 @@ export function Navbar() {
                             {t('home.shops')}
                         </Link>
                         <Link href="/pricing" className="text-xs font-black hover:text-primary transition-colors uppercase italic tracking-widest text-text-secondary">
-                            {t('common.pricing') || 'Pricing'}
+                            {t('common.pricing', 'Pricing') !== 'common.pricing' ? t('common.pricing', 'Pricing') : 'Pricing'}
                         </Link>
                     </nav>
                 </div>
@@ -137,7 +137,7 @@ export function Navbar() {
                         </Link>
                     ) : (
                         <Link
-                            href="/login"
+                            href="/register"
                             className="hidden sm:block rounded-2xl bg-primary px-8 py-3 text-xs font-black italic uppercase tracking-widest text-white hover:bg-primary-dark transition-all shadow-xl shadow-primary/20"
                         >
                             {t('common.login')}
