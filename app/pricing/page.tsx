@@ -8,6 +8,7 @@ import { WhatsAppPlanCard } from '@/components/whatsapp-assistant/WhatsAppPlanCa
 import { WhatsAppFeatureTable } from '@/components/whatsapp-assistant/WhatsAppFeatureTable';
 import { whatsappAssistantApi, WhatsAppPlan } from '@/services/api/whatsappAssistantApi';
 import { searchSubscriptionApi, SearchSubscriptionStatus } from '@/services/api/searchSubscriptionApi';
+import { authApi } from '@/services/api/authApi';
 import { useAuthStore } from '@/store/authStore';
 import { storage } from '@/services/storage';
 import { Modal } from '@/components/common/Modal';
@@ -181,16 +182,63 @@ export default function PricingPage() {
         };
     }, []);
 
-    // Load initial data & handle mobile token authentication
+    // Load initial data & handle mobile-to-web authentication (URL hash JWT or signed ?token=)
     useEffect(() => {
         const init = async () => {
-            if (tokenParam) {
+            let authenticatedNow = Boolean(storage.getItem('token'));
+            let exchangedFromMobile = false;
+
+            // 1. Check client-side hash fragment (#access=...&refresh=...) from mobile app
+            if (typeof window !== 'undefined' && window.location.hash) {
+                const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+                const hashAccess = hashParams.get('access');
+                const hashRefresh = hashParams.get('refresh') || '';
+                if (hashAccess) {
+                    storage.setItem('token', hashAccess);
+                    if (hashRefresh) storage.setItem('refreshToken', hashRefresh);
+                    // Remove tokens from URL bar immediately
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    try {
+                        const profile = await authApi.getMe();
+                        if (profile) {
+                            setAuth(profile, hashAccess, hashRefresh);
+                            setTokenAuthenticated(true);
+                            authenticatedNow = true;
+                            exchangedFromMobile = true;
+                            toast.success('Authenticated securely via KASH Mobile App!');
+                        }
+                    } catch (e) {
+                        console.error('Failed to hydrate user from mobile hash token', e);
+                    }
+                }
+            }
+
+            // 2. Always exchange signed ?token= if hash didn't already succeed (overrides any stale localStorage token)
+            if (!exchangedFromMobile && tokenParam) {
                 try {
                     const authRes = await whatsappAssistantApi.exchangeWebToken(tokenParam);
-                    if (authRes.access && authRes.user) {
-                        setAuth(authRes.user, authRes.access, authRes.refresh || '');
+                    if (authRes.access) {
+                        storage.setItem('token', authRes.access);
+                        if (authRes.refresh) storage.setItem('refreshToken', authRes.refresh);
+                        let hydratedUser = authRes.user;
+                        try {
+                            const fullProfile = await authApi.getMe();
+                            if (fullProfile) hydratedUser = fullProfile;
+                        } catch {
+                            // keep returned user
+                        }
+                        if (hydratedUser) {
+                            setAuth(hydratedUser, authRes.access, authRes.refresh || '');
+                        }
                         setTokenAuthenticated(true);
+                        authenticatedNow = true;
                         toast.success('Authenticated securely via KASH Mobile App!');
+                        // Clean ?token= from URL while preserving ?tab=
+                        if (typeof window !== 'undefined') {
+                            const url = new URL(window.location.href);
+                            url.searchParams.delete('token');
+                            window.history.replaceState(null, '', url.pathname + url.search);
+                        }
                     }
                 } catch (e) {
                     console.error('Failed to exchange web session token', e);
@@ -201,7 +249,9 @@ export default function PricingPage() {
                 setLoading(true);
                 const [fetchedPlans, quotaRes] = await Promise.all([
                     whatsappAssistantApi.getPlans().catch(() => FALLBACK_PLANS),
-                    searchSubscriptionApi.getStatus().catch(() => null),
+                    authenticatedNow
+                        ? searchSubscriptionApi.getStatus().catch(() => null)
+                        : Promise.resolve(null),
                 ]);
                 if (fetchedPlans && fetchedPlans.length > 0) {
                     setPlans(fetchedPlans);
@@ -235,6 +285,11 @@ export default function PricingPage() {
     };
 
     const openStorePayment = (slug: string) => {
+        if (!isAuthenticated && !storage.getItem('token')) {
+            toast.info('Please log in to subscribe to a store plan.');
+            router.push(`/login?redirect=${encodeURIComponent('/pricing?tab=stores')}`);
+            return;
+        }
         if (slug === 'free') {
             router.push('/dashboard/whatsapp-assistant/plans');
             return;

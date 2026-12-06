@@ -13,6 +13,7 @@ import { storage } from '@/services/storage';
 import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/common/Button';
 import { useAuthStore } from '@/store/authStore';
+import { authApi } from '@/services/api/authApi';
 import {
     Smartphone,
     CreditCard,
@@ -29,7 +30,7 @@ export default function WhatsAppAssistantPlansPage() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const tokenParam = searchParams.get('token');
-    const { user } = useAuthStore();
+    const { user, setAuth } = useAuthStore();
 
     const [plans, setPlans] = useState<WhatsAppPlan[]>([]);
     const [statusData, setStatusData] = useState<WhatsAppAssistantStatus | null>(null);
@@ -63,12 +64,12 @@ export default function WhatsAppAssistantPlansPage() {
         };
     }, []);
 
-    const loadData = async () => {
+    const loadData = async (hasToken: boolean = Boolean(storage.getItem('token'))) => {
         try {
             setLoading(true);
             const [plansData, statusRes] = await Promise.all([
                 whatsappAssistantApi.getPlans(),
-                whatsappAssistantApi.getStatus().catch(() => null),
+                hasToken ? whatsappAssistantApi.getStatus().catch(() => null) : Promise.resolve(null),
             ]);
             setPlans(plansData);
             setStatusData(statusRes);
@@ -82,22 +83,66 @@ export default function WhatsAppAssistantPlansPage() {
 
     useEffect(() => {
         const init = async () => {
-            if (tokenParam) {
+            let authenticatedNow = Boolean(storage.getItem('token'));
+            let exchangedFromMobile = false;
+
+            // 1. Check client-side hash fragment (#access=...&refresh=...) from mobile app
+            if (typeof window !== 'undefined' && window.location.hash) {
+                const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+                const hashAccess = hashParams.get('access');
+                const hashRefresh = hashParams.get('refresh') || '';
+                if (hashAccess) {
+                    storage.setItem('token', hashAccess);
+                    if (hashRefresh) storage.setItem('refreshToken', hashRefresh);
+                    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+                    try {
+                        const profile = await authApi.getMe();
+                        if (profile) {
+                            setAuth(profile, hashAccess, hashRefresh);
+                            authenticatedNow = true;
+                            exchangedFromMobile = true;
+                            toast.success('Authenticated via KASH Mobile App!');
+                        }
+                    } catch (e) {
+                        console.error('Failed to hydrate user from mobile hash token', e);
+                    }
+                }
+            }
+
+            // 2. Always exchange signed ?token= if hash didn't already succeed (overrides any stale localStorage token)
+            if (!exchangedFromMobile && tokenParam) {
                 try {
                     const authRes = await whatsappAssistantApi.exchangeWebToken(tokenParam);
                     if (authRes.access) {
                         storage.setItem('token', authRes.access);
                         if (authRes.refresh) storage.setItem('refreshToken', authRes.refresh);
+                        let hydratedUser = authRes.user;
+                        try {
+                            const fullProfile = await authApi.getMe();
+                            if (fullProfile) hydratedUser = fullProfile;
+                        } catch {
+                            // keep returned user
+                        }
+                        if (hydratedUser) {
+                            setAuth(hydratedUser, authRes.access, authRes.refresh || '');
+                        }
+                        authenticatedNow = true;
+                        toast.success('Authenticated via KASH Mobile App!');
+                        if (typeof window !== 'undefined') {
+                            const url = new URL(window.location.href);
+                            url.searchParams.delete('token');
+                            window.history.replaceState(null, '', url.pathname + url.search);
+                        }
                     }
                 } catch (e) {
                     console.error('Failed to exchange web token', e);
                 }
             }
-            await loadData();
+            await loadData(authenticatedNow);
         };
 
         init();
-    }, [tokenParam]);
+    }, [tokenParam, setAuth]);
 
     const handlePhoneChange = (val: string) => {
         setPhoneNumber(val);

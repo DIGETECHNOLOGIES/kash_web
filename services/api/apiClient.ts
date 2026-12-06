@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { API_CONFIG } from '@/constants/config';
-import { AUTH_ENDPOINTS } from './apiConstants';
+import { AUTH_ENDPOINTS, WHATSAPP_ASSISTANT_ENDPOINTS } from './apiConstants';
 import { storage } from '@/services/storage';
 
 /**
@@ -45,10 +45,25 @@ class APIClient {
     private setupRequestInterceptor(): void {
         this.instance.interceptors.request.use(
             async (config: RetryConfig) => {
+                const requestUrl = config?.url || '';
+                const publicAuthRoutes = [
+                    AUTH_ENDPOINTS.LOGIN,
+                    AUTH_ENDPOINTS.TOKEN_REFRESH,
+                    AUTH_ENDPOINTS.REGISTER,
+                    AUTH_ENDPOINTS.VERIFY_OTP,
+                    AUTH_ENDPOINTS.RESEND_OTP,
+                    AUTH_ENDPOINTS.FORGOT_PASSWORD,
+                    AUTH_ENDPOINTS.RESET_PASSWORD,
+                    AUTH_ENDPOINTS.GOOGLE_AUTH,
+                    AUTH_ENDPOINTS.APPLE_AUTH,
+                    WHATSAPP_ASSISTANT_ENDPOINTS.WEB_TOKEN_EXCHANGE,
+                ];
+                const skipAuthHeader = publicAuthRoutes.some((r) => requestUrl.includes(r));
+
                 // Get token from storage
                 const token = storage.getItem('token');
 
-                if (token && config.headers) {
+                if (token && !skipAuthHeader && config.headers) {
                     config.headers.Authorization = `Bearer ${token}`;
                 }
 
@@ -100,6 +115,7 @@ class APIClient {
                     AUTH_ENDPOINTS.RESET_PASSWORD,
                     AUTH_ENDPOINTS.GOOGLE_AUTH,
                     AUTH_ENDPOINTS.APPLE_AUTH,
+                    WHATSAPP_ASSISTANT_ENDPOINTS.WEB_TOKEN_EXCHANGE,
                 ];
                 const isAuthRoute = authRoutes.some((r) => requestUrl.includes(r));
 
