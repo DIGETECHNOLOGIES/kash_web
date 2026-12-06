@@ -20,18 +20,35 @@ import {
     History,
     ShieldCheck,
     CreditCard,
-    Share2
+    Share2,
+    Award
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useQuery } from '@tanstack/react-query';
 import { walletApi } from '@/services/api/walletApi';
 import { orderApi } from '@/services/api/orderApi';
+import { usersApi } from '@/services/api/usersApi';
 import { formatCurrency } from '@/utils/formatters';
+import { openSupportWhatsApp } from '@/utils/support';
 
 export default function ProfilePage() {
     const { t } = useTranslation();
     const router = useRouter();
-    const { user, logout, isAuthenticated } = useAuthStore();
+    const { user, logout, isAuthenticated, updateUser } = useAuthStore();
+
+    const { data: freshUser } = useQuery({
+        queryKey: ['profile-me'],
+        queryFn: () => usersApi.getCurrentUser(),
+        enabled: isAuthenticated,
+    });
+
+    React.useEffect(() => {
+        if (freshUser) {
+            updateUser(freshUser);
+        }
+    }, [freshUser, updateUser]);
+
+    const profileUser = freshUser || user;
 
     const { data: wallet } = useQuery({
         queryKey: ['wallet-me'],
@@ -57,9 +74,17 @@ export default function ProfilePage() {
         { icon: Wallet, label: t('sidebar.wallet'), href: '/profile/wallet', color: 'text-info', bg: 'bg-info/10' },
         { icon: Store, label: t('sidebar.myShop'), href: '/profile/shop', color: 'text-warning', bg: 'bg-warning/10' },
         { icon: Bell, label: t('notifications.title'), href: '/profile/notifications', color: 'text-error', bg: 'bg-error/10' },
-        { icon: Share2, label: t('settings.referrals'), href: '/profile/referrals', color: 'text-success', bg: 'bg-success/10' },
+        ...(profileUser?.is_ambassador
+            ? [{ icon: Share2, label: 'Ambassador Referrals', href: '/profile/referrals', color: 'text-success', bg: 'bg-success/10' }]
+            : []),
         { icon: Settings, label: t('sidebar.settings'), href: '/profile/settings', color: 'text-text-secondary', bg: 'bg-background' },
     ];
+
+    const handleBecomeAmbassador = () => {
+        openSupportWhatsApp(
+            `Hello KASH Support, I want to become a KASH Ambassador. My name is ${profileUser?.username || ''}.`
+        );
+    };
 
     return (
         <MainLayout>
@@ -83,15 +108,20 @@ export default function ProfilePage() {
 
                     <div className="text-center md:text-left flex-1">
                         <h1 className="text-3xl font-black tracking-tight mb-2 uppercase italic">
-                            {user?.username}
+                            {profileUser?.username}
                         </h1>
-                        <p className="text-slate-400 font-medium mb-4">{user?.email}</p>
+                        <p className="text-slate-400 font-medium mb-4">{profileUser?.email}</p>
                         <div className="flex flex-wrap justify-center md:justify-start gap-3">
                             <Badge variant="primary" className="bg-primary/20 text-primary-light border-none px-4 py-1.5 uppercase italic">
-                                {user?.role === 'seller' ? t('common.verifiedSeller') : t('common.verifiedBuyer')}
+                                {profileUser?.role === 'seller' ? t('common.verifiedSeller') : t('common.verifiedBuyer')}
                             </Badge>
+                            {profileUser?.is_ambassador && (
+                                <Badge variant="primary" className="bg-amber-500/20 text-amber-300 border-none px-4 py-1.5 uppercase italic">
+                                    Ambassador {profileUser?.ambassador_code ? `• ${profileUser.ambassador_code}` : ''}
+                                </Badge>
+                            )}
                             <div className="flex items-center gap-2 text-xs font-bold text-slate-400 bg-white/5 px-4 py-1.5 rounded-full backdrop-blur-sm">
-                                <History size={14} /> {t('settings.joinedOn', { date: user?.createdAt ? new Date(user.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'Jan 2024' })}
+                                <History size={14} /> {t('settings.joinedOn', { date: profileUser?.createdAt ? new Date(profileUser.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : 'Jan 2024' })}
                             </div>
                         </div>
                     </div>
@@ -100,6 +130,14 @@ export default function ProfilePage() {
                         <Button variant="outline" className="rounded-2xl border-white/20 text-white hover:bg-white/10 h-12 px-8" onClick={() => router.push('/profile/edit')}>
                             {t('settings.editProfile')}
                         </Button>
+                        {!profileUser?.is_ambassador && (
+                            <Button
+                                onClick={handleBecomeAmbassador}
+                                className="rounded-2xl h-12 px-6 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold"
+                            >
+                                <Award size={18} className="mr-2" /> Become an Ambassador
+                            </Button>
+                        )}
                         <Button onClick={logout} variant="error" className="rounded-2xl h-12 px-8 bg-error/20 border border-error/30 text-error hover:bg-error/30">
                             <LogOut size={18} className="mr-2" /> {t('common.logout')}
                         </Button>
@@ -107,11 +145,12 @@ export default function ProfilePage() {
                 </section>
 
                 {/* Quick Stats */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-12">
                     {[
                         { label: t('settings.totalOrdersLabel'), value: orders?.count || '0', icon: ShoppingBag, color: 'text-primary' },
                         { label: t('settings.walletBalanceLabel'), value: formatCurrency(wallet?.availableBalance || 0), icon: CreditCard, color: 'text-info' },
-                        { label: t('settings.referrals'), value: wallet?.totalReferrals || '0', icon: Share2, color: 'text-success' },
+                        // Referral feature temporarily disabled
+                        // { label: t('settings.referrals'), value: wallet?.totalReferrals || '0', icon: Share2, color: 'text-success' },
                         { label: t('settings.unreadLabel'), value: '0', icon: Bell, color: 'text-error' },
                     ].map((stat, i) => (
                         <Card key={i} className="flex flex-col items-center justify-center p-6 rounded-[2rem] border-border/40 bg-surface shadow-sm">

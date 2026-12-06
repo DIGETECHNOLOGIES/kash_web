@@ -124,7 +124,7 @@ const FAQS: FAQItem[] = [
     },
     {
         question: 'How do Ambassador referral commissions work?',
-        answer: 'Users designated as Ambassadors receive an automatic 20% commission on any subscription completed by their direct referrals (including WhatsApp Store Assistant, WhatsApp Sourcing, and App Visual Search plans). Earnings are deposited directly into your KASH Wallet balance and can be withdrawn to Mobile Money anytime.'
+        answer: 'Users designated as KASH Ambassadors receive a unique KA referral code and earn an automatic 30% commission on any subscription completed by users they referred (including both Buyer search plans and Seller WhatsApp Store Assistant plans). Earnings are deposited directly into your KASH Wallet balance and can be withdrawn to Mobile Money anytime.'
     },
     {
         question: 'Can I manage my mobile app account subscriptions from here?',
@@ -397,7 +397,7 @@ export default function PricingPage() {
                         </div>
                         {user?.is_ambassador && (
                             <span className="px-2.5 py-1 rounded-full bg-emerald-600 text-white font-black text-[11px] uppercase tracking-wider">
-                                Ambassador Active
+                                Ambassador Active (30%)
                             </span>
                         )}
                     </motion.div>
@@ -410,7 +410,7 @@ export default function PricingPage() {
                         <span>KASH Plans &amp; Account Management</span>
                     </div>
 
-                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black italic tracking-tighter uppercase mb-4 text-slate-900 dark:text-white">
+                    <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black italic tracking-tighter uppercase mb-4 text-text">
                         Simple, Fair <span className="text-primary underline decoration-primary/30">Pricing</span>
                     </h1>
 
@@ -420,7 +420,7 @@ export default function PricingPage() {
 
                     {/* Active User Quota Overview if Authenticated */}
                     {isAuthenticated && searchQuota && (
-                        <div className="mt-6 p-4 rounded-3xl bg-slate-100 dark:bg-slate-800/80 border border-border inline-flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        <div className="mt-6 p-4 rounded-3xl bg-surface border border-border inline-flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs font-semibold text-text shadow-sm">
                             <div className="flex items-center gap-2">
                                 <Camera size={16} className="text-primary" />
                                 <span>
@@ -446,7 +446,7 @@ export default function PricingPage() {
                             {user?.is_ambassador && (
                                 <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
                                     <Award size={16} />
-                                    <span>20% Ambassador Commission Active</span>
+                                    <span>30% Ambassador Commission Active</span>
                                 </div>
                             )}
                         </div>
@@ -454,33 +454,33 @@ export default function PricingPage() {
                 </div>
 
                 {/* Plan Navigation Tabs */}
-                <div className="flex justify-center mb-10 overflow-x-auto pb-2 scrollbar-none">
-                    <div className="bg-slate-100 dark:bg-slate-800/90 p-1.5 rounded-2xl flex items-center gap-1 border border-border">
+                <div className="flex justify-center mb-10 px-1">
+                    <div className="bg-surface p-1.5 rounded-2xl flex flex-wrap justify-center items-center gap-1.5 border border-border shadow-sm">
                         <button
                             type="button"
                             onClick={() => setActiveTab('stores')}
                             className={cn(
-                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap",
+                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer",
                                 activeTab === 'stores'
-                                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                                    ? "bg-primary text-white shadow-sm"
+                                    : "text-text-secondary hover:text-text hover:bg-background"
                             )}
                         >
-                            <Store size={16} className="text-primary" />
-                            <span>Store Automation</span>
+                            <Store size={16} className={activeTab === 'stores' ? "text-white" : "text-primary"} />
+                            <span>Seller Plans</span>
                         </button>
 
                         <button
                             type="button"
                             onClick={() => setActiveTab('whatsapp_search')}
                             className={cn(
-                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap",
+                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer",
                                 activeTab === 'whatsapp_search'
-                                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                                    ? "bg-emerald-600 text-white shadow-sm"
+                                    : "text-text-secondary hover:text-text hover:bg-background"
                             )}
                         >
-                            <MessageSquare size={16} className="text-emerald-500" />
+                            <MessageSquare size={16} className={activeTab === 'whatsapp_search' ? "text-white" : "text-emerald-500"} />
                             <span>WhatsApp Sourcing</span>
                         </button>
 
@@ -488,13 +488,13 @@ export default function PricingPage() {
                             type="button"
                             onClick={() => setActiveTab('visual_search')}
                             className={cn(
-                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap",
+                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer",
                                 activeTab === 'visual_search'
-                                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                                    ? "bg-blue-600 text-white shadow-sm"
+                                    : "text-text-secondary hover:text-text hover:bg-background"
                             )}
                         >
-                            <Camera size={16} className="text-blue-500" />
+                            <Camera size={16} className={activeTab === 'visual_search' ? "text-white" : "text-blue-500"} />
                             <span>Visual Search</span>
                         </button>
 
@@ -502,14 +502,14 @@ export default function PricingPage() {
                             type="button"
                             onClick={() => setActiveTab('ambassador')}
                             className={cn(
-                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap",
+                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer",
                                 activeTab === 'ambassador'
-                                    ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-                                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                                    ? "bg-amber-500 text-slate-950 shadow-sm"
+                                    : "text-text-secondary hover:text-text hover:bg-background"
                             )}
                         >
-                            <Award size={16} className="text-amber-500" />
-                            <span>Ambassador 20%</span>
+                            <Award size={16} className={activeTab === 'ambassador' ? "text-slate-950" : "text-amber-500"} />
+                            <span>Ambassador 30%</span>
                         </button>
                     </div>
                 </div>
@@ -668,8 +668,8 @@ export default function PricingPage() {
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => openSearchPayment('WHATSAPP_SEARCH', 'WA_100_SEARCHES', 'WhatsApp 100 Searches Pack', 1000)}
-                                    className="mt-8 w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
+                                    onClick={() => openSearchPayment('WHATSAPP_SEARCH', 'WA_100', 'WhatsApp 100 Searches Pack', 1000)}
+                                    className="mt-8 w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <CreditCard size={16} />
                                     <span>Subscribe (1,000 XAF)</span>
@@ -804,8 +804,8 @@ export default function PricingPage() {
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => openSearchPayment('APP_VISUAL_SEARCH', 'APP_150_SEARCHES', '150 Visual Searches Pack', 1000)}
-                                    className="mt-8 w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2"
+                                    onClick={() => openSearchPayment('APP_VISUAL_SEARCH', 'APP_150', '150 Visual Searches Pack', 1000)}
+                                    className="mt-8 w-full py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
                                 >
                                     <CreditCard size={16} />
                                     <span>Subscribe (1,000 XAF)</span>
@@ -858,69 +858,71 @@ export default function PricingPage() {
                 {/* TAB 4: AMBASSADOR PROGRAM */}
                 {activeTab === 'ambassador' && (
                     <div className="mb-20 max-w-4xl mx-auto">
-                        <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-surface border border-amber-500/30 shadow-xl">
+                        <div className="p-8 sm:p-12 rounded-3xl bg-surface border border-amber-500/30 shadow-xl">
                             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 mb-8">
                                 <div className="space-y-2">
-                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
                                         <Award size={14} />
-                                        <span>Earn 20% Recurring Commission</span>
+                                        <span>Earn 30% Subscription Commission</span>
                                     </div>
-                                    <h2 className="text-3xl sm:text-4xl font-black italic tracking-tighter uppercase text-slate-900 dark:text-white">
+                                    <h2 className="text-3xl sm:text-4xl font-black italic tracking-tighter uppercase text-text">
                                         KASH Ambassador <span className="text-amber-500">Program</span>
                                     </h2>
                                     <p className="text-sm text-text-secondary leading-relaxed">
-                                        When you are marked as an Ambassador, you earn an instant <strong>20% cash commission</strong> on every subscription purchased by users you referred.
+                                        When you are marked as a KASH Ambassador, you receive a unique <strong>KA referral code</strong> and automatically earn <strong>30% commission</strong> whenever someone you refer subscribes to any buyer or seller plan.
                                     </p>
                                 </div>
-                                <div className="p-6 rounded-2xl bg-amber-500 text-slate-900 text-center shrink-0 w-full sm:w-auto shadow-lg">
-                                    <div className="text-4xl font-black">20%</div>
-                                    <div className="text-xs font-bold uppercase tracking-wider">Payout on Subscriptions</div>
+                                <div className="p-6 rounded-2xl bg-amber-500 text-slate-950 text-center shrink-0 w-full sm:w-auto shadow-lg">
+                                    <div className="text-4xl font-black">30%</div>
+                                    <div className="text-xs font-bold uppercase tracking-wider">Payout on Any Plan</div>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
-                                <div className="p-5 rounded-2xl bg-surface border border-border">
-                                    <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-3">
+                                <div className="p-5 rounded-2xl bg-background border border-border">
+                                    <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
                                         <Users size={20} />
                                     </div>
-                                    <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1">1. Share Your Code</h4>
+                                    <h4 className="font-bold text-sm text-text mb-1">1. Share Your KA Code</h4>
                                     <p className="text-xs text-text-secondary leading-relaxed">
-                                        Invite shops, merchants, or active buyers using your unique referral code or link.
+                                        Give your unique 6-digit KA ambassador code to buyers and sellers to enter during signup.
                                     </p>
                                 </div>
 
-                                <div className="p-5 rounded-2xl bg-surface border border-border">
-                                    <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-3">
+                                <div className="p-5 rounded-2xl bg-background border border-border">
+                                    <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
                                         <CreditCard size={20} />
                                     </div>
-                                    <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1">2. Referral Subscribes</h4>
+                                    <h4 className="font-bold text-sm text-text mb-1">2. Referral Subscribes</h4>
                                     <p className="text-xs text-text-secondary leading-relaxed">
-                                        Whenever they pay for WhatsApp Store Assistant, WhatsApp Sourcing, or Visual Search.
+                                        Works on every paid plan — Seller Store Automation, WhatsApp Sourcing, and Visual Search.
                                     </p>
                                 </div>
 
-                                <div className="p-5 rounded-2xl bg-surface border border-border">
-                                    <div className="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-600 flex items-center justify-center mb-3">
+                                <div className="p-5 rounded-2xl bg-background border border-border">
+                                    <div className="h-10 w-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-3">
                                         <DollarSign size={20} />
                                     </div>
-                                    <h4 className="font-bold text-sm text-slate-900 dark:text-white mb-1">3. Instant Wallet Credit</h4>
+                                    <h4 className="font-bold text-sm text-text mb-1">3. Automatic Wallet Credit</h4>
                                     <p className="text-xs text-text-secondary leading-relaxed">
-                                        20% is credited directly to your Available Balance and can be withdrawn to Mobile Money immediately.
+                                        30% is automatically added to your KASH Wallet available balance for instant Mobile Money withdrawal.
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="p-4 rounded-2xl bg-surface/80 border border-border flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div className="p-4 rounded-2xl bg-background border border-border flex flex-col sm:flex-row items-center justify-between gap-4">
                                 <div className="text-xs text-text-secondary">
-                                    Interested in becoming a verified Ambassador? Contact KASH Support to apply.
+                                    Interested in becoming a KASH Ambassador? Message KASH Support on WhatsApp to apply.
                                 </div>
                                 <a
-                                    href="https://wa.me/237652296379?text=Hello%20KASH%20Support,%20I%20am%20interested%20in%20becoming%20a%20verified%20Ambassador."
+                                    href={`https://wa.me/237652296379?text=${encodeURIComponent(
+                                        `Hello KASH Support, I want to become a KASH Ambassador. My name is ${user?.username || ''}.`
+                                    )}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="px-6 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs uppercase tracking-wider hover:opacity-90 transition-all shrink-0"
+                                    className="px-6 py-2.5 rounded-xl bg-primary text-white font-bold text-xs uppercase tracking-wider hover:bg-primary-dark transition-all shrink-0"
                                 >
-                                    Apply / Contact Support
+                                    Become an Ambassador
                                 </a>
                             </div>
                         </div>

@@ -11,6 +11,7 @@ export interface User {
     createdAt: string;
     referralCode: string;
     referredBy?: string;
+    referred_by?: string | null;
     has_shop?: boolean;
     date_joined?: string;
     first_name?: string;
@@ -19,6 +20,7 @@ export interface User {
     email_notifications_enabled?: boolean;
     order_updates_enabled?: boolean;
     is_ambassador?: boolean;
+    ambassador_code?: string | null;
 }
 
 export interface ShopImage {

@@ -1,19 +1,18 @@
 /**
- * Referral API Service
- * Handles referral data and invitations
+ * Ambassador Referral API Service
+ * Handles ambassador referral stats and referrals list (Ambassadors only)
  */
 
 import apiClient from './apiClient';
 import { USER_ENDPOINTS } from './apiConstants';
 import { handleAPIError } from './apiErrorHandler';
-import { usersApi } from './usersApi';
-import { walletApi } from './walletApi';
 
 export interface ReferralData {
     totalEarnings: string;
     referralCode: string;
     totalReferrals: number;
     activeReferrals: number;
+    commissionRate: number;
 }
 
 export interface ReferralUser {
@@ -23,72 +22,53 @@ export interface ReferralUser {
     joinDate: string;
     totalEarnings: string;
     status: 'ACTIVE' | 'INACTIVE';
-    lastOrder?: string;
+    isSeller?: boolean;
+}
+
+interface AmbassadorReferralsResponse {
+    ambassador_code: string;
+    commission_rate: number;
+    total_referrals: number;
+    referral_earnings: number;
+    referrals: Array<{
+        id: string;
+        username: string;
+        email: string;
+        date_joined: string | null;
+        is_seller: boolean;
+    }>;
 }
 
 export const referralApi = {
-    /**
-     * Get overall referral statistics for the current user
-     */
-    getReferralStats: async (): Promise<ReferralData> => {
+    getAmbassadorDashboard: async (): Promise<{
+        stats: ReferralData;
+        referrals: ReferralUser[];
+    }> => {
         try {
-            // Fetch wallet for earnings
-            const wallet = await walletApi.getBalance();
-
-            // Fetch current user for referral code
-            const user = await usersApi.getCurrentUser();
-
-            let totalReferrals = 0;
-            try {
-                const referralsList = await apiClient.get(USER_ENDPOINTS.LIST_USERS, {
-                    params: { referred_by: user.id }
-                });
-                totalReferrals = referralsList.data.count || 0;
-            } catch (e) {
-                console.log('Filtering users by referred_by not supported yet');
-            }
+            const response = await apiClient.get<AmbassadorReferralsResponse>(USER_ENDPOINTS.REFERRALS);
+            const data = response.data;
+            const referrals: ReferralUser[] = (data.referrals || []).map((u) => ({
+                id: u.id,
+                username: u.username,
+                email: u.email,
+                joinDate: u.date_joined || new Date().toISOString(),
+                totalEarnings: '',
+                status: 'ACTIVE',
+                isSeller: u.is_seller,
+            }));
 
             return {
-                totalEarnings: String(wallet.referralEarnings || '0.00'),
-                referralCode: user.number || '',
-                totalReferrals: totalReferrals,
-                activeReferrals: totalReferrals,
+                stats: {
+                    totalEarnings: String(data.referral_earnings || 0),
+                    referralCode: data.ambassador_code || '',
+                    totalReferrals: data.total_referrals || referrals.length,
+                    activeReferrals: data.total_referrals || referrals.length,
+                    commissionRate: data.commission_rate || 30,
+                },
+                referrals,
             };
         } catch (error: any) {
-            throw handleAPIError(error, 'Get Referral Stats');
+            throw handleAPIError(error, 'Get Ambassador Referrals');
         }
     },
-
-    /**
-     * Get list of users referred by the current user
-     */
-    getReferrals: async (page: number = 1, pageSize: number = 20): Promise<{ count: number, results: ReferralUser[] }> => {
-        try {
-            const user = await usersApi.getCurrentUser();
-
-            try {
-                const response = await apiClient.get(USER_ENDPOINTS.LIST_USERS, {
-                    params: { referred_by: user.id, page, page_size: pageSize }
-                });
-
-                const results: ReferralUser[] = response.data.results.map((u: any) => ({
-                    id: u.id,
-                    username: u.username,
-                    email: u.email,
-                    joinDate: u.date_joined || new Date().toISOString(),
-                    totalEarnings: '0.00',
-                    status: 'ACTIVE'
-                }));
-
-                return {
-                    count: response.data.count,
-                    results
-                };
-            } catch (e) {
-                return { count: 0, results: [] };
-            }
-        } catch (error: any) {
-            throw handleAPIError(error, 'Get Referrals');
-        }
-    }
 };

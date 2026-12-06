@@ -185,9 +185,10 @@ export default function ShopManagePage() {
             address: data.location,
             email: user?.email || '',
         };
-        if (data.referral_code && typeof data.referral_code === 'string' && data.referral_code.trim()) {
-            formData.referral_code = data.referral_code.trim();
-        }
+        // Referral feature temporarily disabled
+        // if (data.referral_code && typeof data.referral_code === 'string' && data.referral_code.trim()) {
+        //     formData.referral_code = data.referral_code.trim();
+        // }
         createMutation.mutate(formData);
     };
 
@@ -247,12 +248,14 @@ export default function ShopManagePage() {
                                     <input {...register('whatsappNumber')} placeholder="677 000 000" className="w-full h-14 rounded-2xl bg-background border border-border px-6 text-sm focus:border-primary focus:outline-none transition-all font-bold italic" />
                                     {errors.whatsappNumber && <p className="text-[10px] text-error font-bold mt-1 ml-1">{errors.whatsappNumber.message as string}</p>}
                                 </div>
+                                {/* Referral feature temporarily disabled
                                 {!user?.referredBy && (
                                     <div className="space-y-2">
                                         <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Referral Code (Optional)</label>
                                         <input {...register('referral_code')} placeholder="Referrer phone number" className="w-full h-14 rounded-2xl bg-background border border-border px-6 text-sm focus:border-primary focus:outline-none transition-all font-bold italic" />
                                     </div>
                                 )}
+                                */}
                             </div>
                             <div className="mt-8 space-y-2">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Shop Description</label>

@@ -32,7 +32,12 @@ export default function SettingsPage() {
     const { t, i18n } = useTranslation();
     const router = useRouter();
     const { user } = useAuthStore();
-    const { mode, toggleTheme } = useThemeStore();
+    const { mode, resolvedMode, setTheme } = useThemeStore();
+
+    const cycleTheme = () => {
+        const next = mode === 'system' ? 'light' : mode === 'light' ? 'dark' : 'system';
+        setTheme(next);
+    };
 
     const changeLanguage = (lng: string) => {
         i18n.changeLanguage(lng);
@@ -78,10 +83,15 @@ export default function SettingsPage() {
                     action: () => changeLanguage(i18n.language === 'en' ? 'fr' : 'en')
                 },
                 {
-                    icon: mode === 'dark' ? Moon : Sun,
+                    icon: resolvedMode === 'dark' ? Moon : Sun,
                     label: t('settings.appearance'),
-                    sub: mode === 'dark' ? t('settings.appearanceSubDark') : t('settings.appearanceSubLight'),
-                    action: toggleTheme
+                    sub:
+                        mode === 'system'
+                            ? `System Default (${resolvedMode === 'dark' ? 'Dark' : 'Light'}) — Click to switch`
+                            : mode === 'dark'
+                                ? `${t('settings.appearanceSubDark')} — Click to switch`
+                                : `${t('settings.appearanceSubLight')} — Click to switch`,
+                    action: cycleTheme
                 },
                 { icon: Bell, label: t('notifications.title'), sub: t('settings.notificationsSub'), href: '/settings' },
             ]

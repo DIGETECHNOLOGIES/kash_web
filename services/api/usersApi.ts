@@ -64,6 +64,20 @@ export const usersApi = {
     },
 
     /**
+     * Apply an ambassador referral code after social sign-in
+     */
+    applyReferral: async (referralCode: string): Promise<{ detail: string; user: User }> => {
+        try {
+            const response = await apiClient.post(USER_ENDPOINTS.APPLY_REFERRAL, {
+                referral_code: referralCode.trim().toUpperCase(),
+            });
+            return response.data;
+        } catch (error: any) {
+            throw handleAPIError(error, 'Apply Referral');
+        }
+    },
+
+    /**
      * List all users
      */
     listUsers: async (

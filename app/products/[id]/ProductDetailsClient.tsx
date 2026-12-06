@@ -347,7 +347,7 @@ export function ProductDetailsClient({ product }: ProductDetailsClientProps) {
                                 <MessageCircle className="mr-2 h-4 w-4" />
                                 {t('shop.messageShop')}
                             </Button>
-                            {product.allowReselling && (
+                            {isAuthenticated && product.allowReselling && (
                                 <Button variant="outline" size="lg" className="flex-1 rounded-[1.25rem] h-14 text-sm font-bold border-dashed border-primary/50 text-primary hover:bg-primary/5">
                                     <RefreshCcw className="mr-2 h-4 w-4" />
                                     {t('product.resell')}

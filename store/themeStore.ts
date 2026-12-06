@@ -1,34 +1,58 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-type ThemeMode = 'light' | 'dark';
+export type ThemeMode = 'system' | 'light' | 'dark';
+
+export const getSystemTheme = (): 'light' | 'dark' => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+        return 'light';
+    }
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
+export const resolveThemeMode = (mode: ThemeMode): 'light' | 'dark' => {
+    return mode === 'system' ? getSystemTheme() : mode;
+};
+
+export const applyThemeClass = (mode: ThemeMode): 'light' | 'dark' => {
+    const resolved = resolveThemeMode(mode);
+    if (typeof document !== 'undefined') {
+        document.documentElement.classList.toggle('dark', resolved === 'dark');
+    }
+    return resolved;
+};
 
 interface ThemeState {
     mode: ThemeMode;
+    resolvedMode: 'light' | 'dark';
     toggleTheme: () => void;
     setTheme: (mode: ThemeMode) => void;
+    syncSystemTheme: () => void;
 }
 
 export const useThemeStore = create<ThemeState>()(
     persist(
         (set, get) => ({
-            mode: 'light',
+            mode: 'system',
+            resolvedMode: 'light',
             toggleTheme: () => {
-                const newMode = get().mode === 'light' ? 'dark' : 'light';
-                set({ mode: newMode });
-                if (typeof document !== 'undefined') {
-                    document.documentElement.classList.toggle('dark', newMode === 'dark');
-                }
+                const currentResolved = resolveThemeMode(get().mode);
+                const newMode: ThemeMode = currentResolved === 'light' ? 'dark' : 'light';
+                const resolved = applyThemeClass(newMode);
+                set({ mode: newMode, resolvedMode: resolved });
             },
             setTheme: (mode) => {
-                set({ mode });
-                if (typeof document !== 'undefined') {
-                    document.documentElement.classList.toggle('dark', mode === 'dark');
-                }
+                const resolved = applyThemeClass(mode);
+                set({ mode, resolvedMode: resolved });
+            },
+            syncSystemTheme: () => {
+                const resolved = applyThemeClass(get().mode);
+                set({ resolvedMode: resolved });
             },
         }),
         {
-            name: 'theme-storage',
+            name: 'theme-storage-v2',
+            partialize: (state) => ({ mode: state.mode }),
         }
     )
 );

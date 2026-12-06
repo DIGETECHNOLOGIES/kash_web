@@ -44,7 +44,10 @@ function GoogleSignInInner({
                         number: response.user?.number || '',
                         role: response.user?.role || (response.user?.is_seller ? 'seller' : 'buyer'),
                         createdAt: response.user?.date_joined || new Date().toISOString(),
-                        referralCode: response.user?.referral_code || response.user?.number || '',
+                        referralCode: response.user?.ambassador_code || '',
+                        ambassador_code: response.user?.ambassador_code || null,
+                        is_ambassador: response.user?.is_ambassador || false,
+                        referred_by: response.user?.referred_by || null,
                         image: response.user?.image || null,
                         has_shop: response.user?.has_shop || false,
                         location: response.user?.location || '',
@@ -58,18 +61,26 @@ function GoogleSignInInner({
                     return;
                 }
 
-                // Check if user needs to complete profile (enter phone number and location)
+                // Check if user needs to complete profile (enter phone number, location & optional referral code)
                 const isProfileIncomplete =
                     !response.profile_completed ||
                     !response.user?.number ||
                     !response.user?.location;
 
                 if (isProfileIncomplete) {
-                    toast.info('Please enter your phone number and location to continue');
+                    toast.info('Please complete your profile and enter a referral code if you have one');
                     router.push(`/complete-profile?redirect=${encodeURIComponent(redirectTo)}`);
                 } else {
-                    toast.success('Welcome back!');
-                    router.push(redirectTo);
+                    const skipped =
+                        typeof window !== 'undefined' && response.user?.id
+                            ? localStorage.getItem(`kash_referral_prompt_skipped_${response.user.id}`)
+                            : null;
+                    if (!response.user?.referred_by && (response.is_new_user || !skipped)) {
+                        router.push(`/complete-profile?referral_only=1&redirect=${encodeURIComponent(redirectTo)}`);
+                    } else {
+                        toast.success('Welcome back!');
+                        router.push(redirectTo);
+                    }
                 }
             } catch (error: any) {
                 console.error('Google authentication error:', error);

@@ -128,9 +128,9 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                                 : "hover:bg-primary/5 text-text"
                 )}
             >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3.5 min-w-0 flex-1 pr-2">
                     <div className={cn(
-                        "h-10 w-10 rounded-2xl flex items-center justify-center transition-all",
+                        "h-10 w-10 rounded-2xl flex items-center justify-center transition-all shrink-0",
                         active
                             ? "bg-white/20 text-white"
                             : variant === 'danger'
@@ -142,22 +142,22 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                         <Icon size={20} />
                     </div>
                     <span className={cn(
-                        "font-black italic uppercase tracking-tighter text-sm",
+                        "font-black italic uppercase tracking-tighter text-sm leading-snug break-words",
                         active ? "text-white" : "text-text"
                     )}>
                         {label}
                     </span>
                 </div>
                 {badge ? (
-                    <div className="bg-primary text-white text-[10px] font-black h-5 min-w-[20px] px-1.5 rounded-full flex items-center justify-center shadow-lg shadow-primary/20">
+                    <div className="bg-primary text-white text-[10px] font-black h-5 min-w-[20px] px-1.5 rounded-full flex items-center justify-center shadow-lg shadow-primary/20 shrink-0">
                         {badge}
                     </div>
                 ) : badgeText ? (
-                    <div className="bg-emerald-600 text-white text-[9px] font-black tracking-wider px-2 py-0.5 rounded-full flex items-center justify-center shadow-sm">
+                    <div className="bg-emerald-600 text-white text-[9px] font-black tracking-wider px-2 py-0.5 rounded-full flex items-center justify-center shadow-sm shrink-0">
                         {badgeText}
                     </div>
                 ) : (
-                    <ChevronRight size={16} className={cn("opacity-30", active ? "text-white" : "text-text-secondary")} />
+                    <ChevronRight size={16} className={cn("opacity-30 shrink-0", active ? "text-white" : "text-text-secondary")} />
                 )}
             </Link>
         );

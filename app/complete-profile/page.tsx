@@ -4,9 +4,10 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, MapPin, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
+import { Phone, MapPin, ArrowRight, ShieldCheck, UserCheck, Gift } from 'lucide-react';
 import { toast } from 'sonner';
 import { authApi } from '@/services/api/authApi';
+import { usersApi } from '@/services/api/usersApi';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/common/Button';
 import { Card } from '@/components/common/Card';
@@ -17,10 +18,12 @@ export default function CompleteProfilePage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const redirectTo = searchParams?.get('redirect') || '/';
+    const referralOnly = searchParams?.get('referral_only') === '1';
     const { user, isAuthenticated, updateUser } = useAuthStore();
 
     const [number, setNumber] = useState(user?.number || '');
     const [location, setLocation] = useState((user as any)?.location || '');
+    const [referralCode, setReferralCode] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -30,15 +33,55 @@ export default function CompleteProfilePage() {
             return;
         }
 
-        // If user already has both, redirect to target
-        if (user?.number && (user as any)?.location) {
+        // If user already has both and we're not specifically asking for a referral code, redirect to target
+        if (!referralOnly && user?.number && (user as any)?.location) {
             router.push(redirectTo);
         }
-    }, [isAuthenticated, user, router, redirectTo]);
+    }, [isAuthenticated, user, router, redirectTo, referralOnly]);
+
+    const markReferralPromptHandled = () => {
+        if (typeof window !== 'undefined' && user?.id) {
+            localStorage.setItem(`kash_referral_prompt_skipped_${user.id}`, 'true');
+        }
+    };
+
+    const handleSkipReferral = () => {
+        markReferralPromptHandled();
+        toast.success('Welcome to KASH!');
+        router.push(redirectTo);
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+
+        const cleanReferral = referralCode.trim().toUpperCase();
+
+        if (referralOnly) {
+            if (!cleanReferral) {
+                handleSkipReferral();
+                return;
+            }
+            setIsLoading(true);
+            try {
+                const res = await usersApi.applyReferral(cleanReferral);
+                if (user) {
+                    updateUser({
+                        ...user,
+                        ...(res.user || {}),
+                        referred_by: res.user?.referred_by || null,
+                    } as any);
+                }
+                markReferralPromptHandled();
+                toast.success('Ambassador referral code applied!');
+                router.push(redirectTo);
+            } catch (err: any) {
+                setError(err.message || 'Invalid ambassador referral code. Please check the code or skip.');
+            } finally {
+                setIsLoading(false);
+            }
+            return;
+        }
 
         const cleanNumber = number.trim();
         const cleanLocation = location.trim();
@@ -63,6 +106,7 @@ export default function CompleteProfilePage() {
             const updatedProfile = await authApi.updateMe({
                 number: cleanNumber,
                 location: cleanLocation,
+                ...(cleanReferral ? { referral_code: cleanReferral } : {}),
             });
 
             // Update user in auth store
@@ -70,16 +114,20 @@ export default function CompleteProfilePage() {
                 updateUser({
                     ...user,
                     number: updatedProfile.number || cleanNumber,
-                    referralCode: updatedProfile.number || cleanNumber,
+                    referralCode: updatedProfile.ambassador_code || '',
+                    ambassador_code: updatedProfile.ambassador_code || null,
+                    is_ambassador: updatedProfile.is_ambassador || false,
+                    referred_by: updatedProfile.referred_by || null,
                     ...(updatedProfile.location ? { location: updatedProfile.location } : { location: cleanLocation }),
                 } as any);
             }
 
+            markReferralPromptHandled();
             toast.success('Profile completed successfully!');
             router.push(redirectTo);
         } catch (err: any) {
             console.error('Update profile error:', err);
-            setError(err.message || 'Failed to update profile. Please check your phone number and try again.');
+            setError(err.message || 'Failed to update profile. Please check your details and try again.');
         } finally {
             setIsLoading(false);
         }
@@ -104,12 +152,16 @@ export default function CompleteProfilePage() {
                         KASH
                     </Link>
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold mb-3">
-                        <UserCheck size={14} />
-                        One Last Step
+                        {referralOnly ? <Gift size={14} /> : <UserCheck size={14} />}
+                        {referralOnly ? 'Optional Step' : 'One Last Step'}
                     </div>
-                    <h1 className="text-2xl font-bold tracking-tight">Complete Your Profile</h1>
+                    <h1 className="text-2xl font-bold tracking-tight">
+                        {referralOnly ? 'Have a Referral Code?' : 'Complete Your Profile'}
+                    </h1>
                     <p className="text-sm text-text-secondary mt-1 max-w-sm mx-auto">
-                        Welcome to KASH! Please provide your phone number and city to finish setting up your account.
+                        {referralOnly
+                            ? 'If a KASH Ambassador shared their KA code with you, enter it below or click Skip to continue.'
+                            : 'Welcome to KASH! Please provide your phone number, city, and optional ambassador referral code.'}
                     </p>
                 </div>
 
@@ -140,82 +192,121 @@ export default function CompleteProfilePage() {
                             )}
                         </AnimatePresence>
 
-                        {/* Phone Number Input */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-text-secondary ml-1 flex items-center justify-between">
-                                <span>Phone Number</span>
-                                <span className="text-[11px] font-normal text-text-secondary normal-case">
-                                    For orders & payments
-                                </span>
-                            </label>
-                            <div className="relative group">
-                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within:text-primary transition-colors" />
-                                <input
-                                    type="tel"
-                                    value={number}
-                                    onChange={(e) => setNumber(e.target.value)}
-                                    placeholder="e.g. 671234567 or +237671234567"
-                                    className="w-full h-12 rounded-2xl bg-background border border-border pl-12 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all"
-                                    required
-                                />
-                            </div>
-                            <p className="text-[11px] text-text-secondary ml-1">
-                                Used to receive order status SMS and mobile money notifications.
-                            </p>
-                        </div>
+                        {!referralOnly && (
+                            <>
+                                {/* Phone Number Input */}
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase tracking-widest text-text-secondary ml-1 flex items-center justify-between">
+                                        <span>Phone Number</span>
+                                        <span className="text-[11px] font-normal text-text-secondary normal-case">
+                                            For orders & payments
+                                        </span>
+                                    </label>
+                                    <div className="relative group">
+                                        <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within:text-primary transition-colors" />
+                                        <input
+                                            type="tel"
+                                            value={number}
+                                            onChange={(e) => setNumber(e.target.value)}
+                                            placeholder="e.g. 671234567 or +237671234567"
+                                            className="w-full h-12 rounded-2xl bg-background border border-border pl-12 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all"
+                                            required
+                                        />
+                                    </div>
+                                    <p className="text-[11px] text-text-secondary ml-1">
+                                        Used to receive order status SMS and mobile money notifications.
+                                    </p>
+                                </div>
 
-                        {/* Location Input */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold uppercase tracking-widest text-text-secondary ml-1 flex items-center justify-between">
-                                <span>City / Location</span>
-                                <span className="text-[11px] font-normal text-text-secondary normal-case">
-                                    For shipping & delivery
-                                </span>
-                            </label>
-                            <div className="relative group">
-                                <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within:text-primary transition-colors" />
-                                <input
-                                    type="text"
-                                    value={location}
-                                    onChange={(e) => setLocation(e.target.value)}
-                                    placeholder="e.g. Douala, Akwa or Yaoundé, Bastos"
-                                    className="w-full h-12 rounded-2xl bg-background border border-border pl-12 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all"
-                                    required
-                                />
-                            </div>
+                                {/* Location Input */}
+                                <div className="space-y-2">
+                                    <label className="text-xs font-bold uppercase tracking-widest text-text-secondary ml-1 flex items-center justify-between">
+                                        <span>City / Location</span>
+                                        <span className="text-[11px] font-normal text-text-secondary normal-case">
+                                            For shipping & delivery
+                                        </span>
+                                    </label>
+                                    <div className="relative group">
+                                        <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within:text-primary transition-colors" />
+                                        <input
+                                            type="text"
+                                            value={location}
+                                            onChange={(e) => setLocation(e.target.value)}
+                                            placeholder="e.g. Douala, Akwa or Yaoundé, Bastos"
+                                            className="w-full h-12 rounded-2xl bg-background border border-border pl-12 pr-4 text-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all"
+                                            required
+                                        />
+                                    </div>
 
-                            {/* Quick Select Cities */}
-                            <div className="pt-1">
-                                <p className="text-[10px] text-text-secondary font-semibold uppercase tracking-wider mb-2 ml-1">
-                                    Quick Select City:
-                                </p>
-                                <div className="flex flex-wrap gap-1.5">
-                                    {POPULAR_CITIES.map((city) => (
-                                        <button
-                                            type="button"
-                                            key={city}
-                                            onClick={() => setLocation(city)}
-                                            className={`px-3 py-1 text-xs rounded-full border transition-all cursor-pointer ${
-                                                location.toLowerCase().includes(city.toLowerCase())
-                                                    ? 'bg-primary text-white border-primary shadow-sm font-semibold'
-                                                    : 'bg-background hover:bg-surface border-border text-text-secondary hover:text-text'
-                                            }`}
-                                        >
-                                            {city}
-                                        </button>
-                                    ))}
+                                    {/* Quick Select Cities */}
+                                    <div className="pt-1">
+                                        <p className="text-[10px] text-text-secondary font-semibold uppercase tracking-wider mb-2 ml-1">
+                                            Quick Select City:
+                                        </p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {POPULAR_CITIES.map((city) => (
+                                                <button
+                                                    type="button"
+                                                    key={city}
+                                                    onClick={() => setLocation(city)}
+                                                    className={`px-3 py-1 text-xs rounded-full border transition-all cursor-pointer ${
+                                                        location.toLowerCase().includes(city.toLowerCase())
+                                                            ? 'bg-primary text-white border-primary shadow-sm font-semibold'
+                                                            : 'bg-background hover:bg-surface border-border text-text-secondary hover:text-text'
+                                                    }`}
+                                                >
+                                                    {city}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+                        {/* Optional Ambassador Referral Code Input */}
+                        {!user?.referred_by && (
+                            <div className="space-y-2">
+                                <label className="text-xs font-bold uppercase tracking-widest text-text-secondary ml-1 flex items-center justify-between">
+                                    <span>Ambassador Referral Code</span>
+                                    <span className="text-[11px] font-normal text-text-secondary normal-case">
+                                        Optional
+                                    </span>
+                                </label>
+                                <div className="relative group">
+                                    <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within:text-primary transition-colors" />
+                                    <input
+                                        type="text"
+                                        value={referralCode}
+                                        onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                                        placeholder="e.g. KA123456 (leave blank to skip)"
+                                        className="w-full h-12 rounded-2xl bg-background border border-border pl-12 pr-4 text-sm font-semibold uppercase tracking-wider focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all"
+                                    />
                                 </div>
                             </div>
-                        </div>
+                        )}
 
-                        <Button
-                            type="submit"
-                            className="w-full rounded-2xl h-12 text-sm font-bold tracking-wider group"
-                            isLoading={isLoading}
-                        >
-                            Save & Continue
-                            <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                        </Button>
+                        <div className="space-y-3">
+                            <Button
+                                type="submit"
+                                className="w-full rounded-2xl h-12 text-sm font-bold tracking-wider group"
+                                isLoading={isLoading}
+                            >
+                                {referralOnly ? (referralCode.trim() ? 'Apply & Continue' : 'Continue') : 'Save & Continue'}
+                                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                            </Button>
+
+                            {referralOnly && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={handleSkipReferral}
+                                    className="w-full rounded-2xl h-12 text-sm font-bold"
+                                >
+                                    Skip
+                                </Button>
+                            )}
+                        </div>
                     </form>
                 </Card>
             </motion.div>

@@ -18,7 +18,7 @@ import { Sidebar } from '@/components/common/Sidebar';
 
 export function Navbar() {
     const { t } = useTranslation();
-    const { mode, toggleTheme } = useThemeStore();
+    const { resolvedMode, toggleTheme } = useThemeStore();
     const { user, isAuthenticated, logout } = useAuthStore();
     const { items } = useCartStore();
     const totalItems = items.reduce((acc, item) => acc + item.quantity, 0);
@@ -93,8 +93,9 @@ export function Navbar() {
                     <button
                         onClick={toggleTheme}
                         className="hidden sm:flex rounded-xl h-11 w-11 items-center justify-center hover:bg-background transition-all text-text-secondary"
+                        title="Toggle theme"
                     >
-                        {mode === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+                        {resolvedMode === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
                     </button>
 
                     <Link href="/profile/notifications" className="rounded-xl h-10 w-10 sm:h-11 sm:w-11 flex items-center justify-center hover:bg-background transition-all text-text-secondary relative">

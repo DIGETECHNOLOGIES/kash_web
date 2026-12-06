@@ -11,7 +11,7 @@ import { notificationApi } from '@/services/api/notificationApi';
 import { toast } from 'sonner';
 
 export default function SettingsPage() {
-    const { mode, toggleTheme } = useThemeStore();
+    const { mode, resolvedMode, setTheme } = useThemeStore();
     const { t, i18n } = useTranslation();
 
     const [pushNotifications, setPushNotifications] = useState(true);
@@ -91,23 +91,35 @@ export default function SettingsPage() {
                     <section>
                         <h2 className="text-xs font-black uppercase tracking-widest text-text-secondary mb-4 ml-1">Appearance</h2>
                         <Card className="p-6 rounded-3xl bg-surface border-border/60">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div className="flex items-center gap-4">
                                     <div className="h-12 w-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-                                        {mode === 'light' ? <Sun size={24} /> : <Moon size={24} />}
+                                        {resolvedMode === 'light' ? <Sun size={24} /> : <Moon size={24} />}
                                     </div>
                                     <div>
-                                        <h3 className="font-bold">Dark Mode</h3>
-                                        <p className="text-xs text-text-secondary">Switch between light and dark themes</p>
+                                        <h3 className="font-bold">Theme Mode</h3>
+                                        <p className="text-xs text-text-secondary">
+                                            {mode === 'system'
+                                                ? `Following device system (${resolvedMode === 'dark' ? 'Dark' : 'Light'})`
+                                                : mode === 'dark'
+                                                    ? 'Dark mode enabled'
+                                                    : 'Light mode enabled'}
+                                        </p>
                                     </div>
                                 </div>
-                                <Button
-                                    onClick={toggleTheme}
-                                    variant={mode === 'dark' ? 'primary' : 'outline'}
-                                    className="rounded-xl px-6"
-                                >
-                                    {mode === 'dark' ? 'Enabled' : 'Disabled'}
-                                </Button>
+                                <div className="flex gap-2">
+                                    {(['system', 'light', 'dark'] as const).map((option) => (
+                                        <Button
+                                            key={option}
+                                            onClick={() => setTheme(option)}
+                                            variant={mode === option ? 'primary' : 'outline'}
+                                            size="sm"
+                                            className="rounded-xl px-4 capitalize"
+                                        >
+                                            {option === 'system' ? 'System' : option === 'light' ? 'Light' : 'Dark'}
+                                        </Button>
+                                    ))}
+                                </div>
                             </div>
                         </Card>
                     </section>

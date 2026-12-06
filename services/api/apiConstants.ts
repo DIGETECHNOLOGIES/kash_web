@@ -45,6 +45,8 @@ export const USER_ENDPOINTS = {
     ME: `${API_PATHS.USERS}/me/`,
     GET_PROFILE: `${API_PATHS.USERS}/me/`,
     UPDATE_PROFILE: `${API_PATHS.USERS}/me/`,
+    APPLY_REFERRAL: `${API_PATHS.USERS}/me/apply-referral/`,
+    REFERRALS: `${API_PATHS.USERS}/me/referrals/`,
     LIST_USERS: `${API_PATHS.USERS}/users/`,
     GET_USER_DETAIL: (id: string | number) => `${API_PATHS.USERS}/users/${id}/`,
     UPDATE_PUSH_TOKEN: `${API_PATHS.USERS}/me/update-push-token/`,

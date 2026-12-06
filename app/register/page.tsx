@@ -229,7 +229,7 @@ function RegisterForm() {
                 location: location.trim(),
                 password,
                 password2: confirmPassword,
-                ...(wasReferred && referralCode.trim() ? { referral_code: referralCode.trim() } : {}),
+                ...(wasReferred && referralCode.trim() ? { referral_code: referralCode.trim().toUpperCase() } : {}),
             });
 
             const redirectParam = searchParams.get('redirect');
@@ -394,9 +394,19 @@ function RegisterForm() {
                                     </div>
 
                                     <div className="space-y-2.5">
-                                        <GoogleSignInButton text="Sign up with Google" referralCode={referralCode} />
-                                        <AppleSignInButton text="Sign up with Apple" referralCode={referralCode} />
+                                        <GoogleSignInButton text="Sign up with Google" referralCode={referralCode || undefined} />
+                                        <AppleSignInButton text="Sign up with Apple" referralCode={referralCode || undefined} />
                                     </div>
+
+                                    <p className="text-center text-sm text-text-secondary pt-2">
+                                        {t('auth.haveAccount', 'Already have an account?')}{' '}
+                                        <Link
+                                            href={searchParams.get('redirect') ? `/login?redirect=${encodeURIComponent(searchParams.get('redirect')!)}` : '/login'}
+                                            className="text-primary font-bold hover:underline"
+                                        >
+                                            {t('common.login', 'Login')}
+                                        </Link>
+                                    </p>
                                 </motion.div>
                             )}
 
@@ -638,15 +648,14 @@ function RegisterForm() {
                                             <Gift size={24} />
                                         </div>
                                         <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                                            {t('auth.stepReferralQuestionTitle', 'Were you referred by someone?')}
+                                            {t('auth.stepReferralQuestionTitle', 'Were you referred by an Ambassador?')}
                                         </h2>
                                         <p className="text-xs text-text-secondary mt-1">
-                                            {t('auth.stepReferralQuestionSubtitle', 'Did a friend, creator, or store invite you to join KASH?')}
+                                            If a KASH Ambassador shared their KA code with you, enter it here or skip.
                                         </p>
                                     </div>
 
                                     <div className="grid grid-cols-1 gap-3 pt-3">
-                                        {/* YES CHOICE */}
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -655,7 +664,7 @@ function RegisterForm() {
                                                 setDirection('forward');
                                                 setStep(7);
                                             }}
-                                            className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between transition-all group ${
+                                            className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between transition-all group cursor-pointer ${
                                                 wasReferred === true
                                                     ? 'border-primary bg-primary/10 shadow-md'
                                                     : 'border-border bg-background hover:border-primary/50'
@@ -670,14 +679,13 @@ function RegisterForm() {
                                                         {t('auth.referredYes', 'Yes, I have a referral code')}
                                                     </div>
                                                     <div className="text-[11px] text-text-secondary">
-                                                        {t('referral.step2Desc', 'Your friends sign up using your referral code')}
+                                                        Enter the Ambassador code (e.g. KA123456)
                                                     </div>
                                                 </div>
                                             </div>
                                             <ArrowRight size={18} className="text-primary group-hover:translate-x-1 transition-transform" />
                                         </button>
 
-                                        {/* NO CHOICE */}
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -687,7 +695,7 @@ function RegisterForm() {
                                                 setDirection('forward');
                                                 setStep(8);
                                             }}
-                                            className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between transition-all group ${
+                                            className={`p-4 rounded-2xl border-2 text-left flex items-center justify-between transition-all group cursor-pointer ${
                                                 wasReferred === false
                                                     ? 'border-primary bg-primary/10 shadow-md'
                                                     : 'border-border bg-background hover:border-primary/50'
@@ -699,10 +707,10 @@ function RegisterForm() {
                                                 </div>
                                                 <div>
                                                     <div className="font-bold text-sm text-foreground">
-                                                        {t('auth.referredNo', 'No, continue without code')}
+                                                        {t('auth.referredNo', 'No, skip for now')}
                                                     </div>
                                                     <div className="text-[11px] text-text-secondary">
-                                                        {t('common.continue', 'Continue')}
+                                                        Continue without a referral code
                                                     </div>
                                                 </div>
                                             </div>
@@ -728,16 +736,16 @@ function RegisterForm() {
                                             <Gift size={24} />
                                         </div>
                                         <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                                            {t('auth.stepReferralCodeTitle', 'Enter your referral code')}
+                                            {t('auth.stepReferralCodeTitle', 'Enter Ambassador Code')}
                                         </h2>
                                         <p className="text-xs text-text-secondary mt-1">
-                                            {t('auth.stepReferralCodeSubtitle', 'Enter their 9-digit phone number or invite code.')}
+                                            Enter the unique 6-digit Ambassador code starting with KA (e.g. KA123456).
                                         </p>
                                     </div>
 
                                     <div className="pt-2">
                                         <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary block mb-1.5 ml-1">
-                                            {t('auth.referralCode', 'Referral Code / Referrer Phone')}
+                                            {t('auth.referralCode', 'Ambassador Referral Code')}
                                         </label>
                                         <div className="relative group">
                                             <Gift className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-text-secondary group-focus-within:text-primary transition-colors" />
@@ -745,13 +753,13 @@ function RegisterForm() {
                                                 type="text"
                                                 autoFocus
                                                 value={referralCode}
-                                                onChange={(e) => setReferralCode(e.target.value)}
-                                                placeholder="670000000 or KASH-123"
+                                                onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
+                                                placeholder="KA123456"
                                                 className="w-full h-13 rounded-2xl bg-background border border-border pl-12 pr-4 text-base focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10 transition-all font-medium uppercase tracking-wider"
                                             />
                                         </div>
                                         <p className="text-[11px] text-text-secondary mt-2 ml-1">
-                                            {t('auth.optionalField', 'Optional: If you do not have one, you can proceed.')}
+                                            {t('auth.optionalField', 'Optional: Leave blank to skip.')}
                                         </p>
                                     </div>
                                 </motion.div>

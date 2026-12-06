@@ -24,13 +24,30 @@ const queryClient = new QueryClient({
 
 export function RootProvider({ children }: { children: React.ReactNode }) {
     const [mounted, setMounted] = useState(false);
-    const { mode } = useThemeStore();
+    const { mode, syncSystemTheme } = useThemeStore();
 
     useEffect(() => {
         setMounted(true);
-        // Apply theme on mount
-        document.documentElement.classList.toggle('dark', mode === 'dark');
-    }, [mode]);
+        syncSystemTheme();
+
+        if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+            return;
+        }
+
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        const handleChange = () => {
+            if (useThemeStore.getState().mode === 'system') {
+                useThemeStore.getState().syncSystemTheme();
+            }
+        };
+
+        if (typeof mediaQuery.addEventListener === 'function') {
+            mediaQuery.addEventListener('change', handleChange);
+            return () => mediaQuery.removeEventListener('change', handleChange);
+        }
+        mediaQuery.addListener(handleChange);
+        return () => mediaQuery.removeListener(handleChange);
+    }, [mode, syncSystemTheme]);
 
     if (!mounted) {
         return <div className="min-h-screen bg-background" />;
@@ -38,11 +55,9 @@ export function RootProvider({ children }: { children: React.ReactNode }) {
 
     return (
         <QueryClientProvider client={queryClient}>
-            <div className={mode === 'dark' ? 'dark' : ''}>
-                <GlobalCallProvider>
-                    {children}
-                </GlobalCallProvider>
-            </div>
+            <GlobalCallProvider>
+                {children}
+            </GlobalCallProvider>
             <Toaster position="top-right" richColors />
             <ReactQueryDevtools initialIsOpen={false} />
         </QueryClientProvider>

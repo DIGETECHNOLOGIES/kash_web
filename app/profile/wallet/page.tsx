@@ -243,6 +243,7 @@ export default function WalletPage() {
                                 {totalEarnings.toLocaleString()} FCFA
                             </span>
                         </div>
+                        {/* Referral feature temporarily disabled
                         <div className="flex justify-between mb-4">
                             <span className="text-xs font-black uppercase tracking-widest text-text-secondary">
                                 {t('wallet.referralEarnings')}
@@ -251,6 +252,7 @@ export default function WalletPage() {
                                 {referralEarnings.toLocaleString()} FCFA
                             </span>
                         </div>
+                        */}
                         <div className="flex justify-between">
                             <span className="text-xs font-black uppercase tracking-widest text-text-secondary">
                                 {t('wallet.totalWithdrawals') || 'Total Withdrawals'}
