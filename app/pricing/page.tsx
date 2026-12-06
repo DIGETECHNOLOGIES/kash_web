@@ -148,7 +148,20 @@ export default function PricingPage() {
     const tabParam = searchParams.get('tab') as PlanCategory | null;
 
     const { isAuthenticated, user, setAuth } = useAuthStore();
-    const [activeTab, setActiveTab] = useState<PlanCategory>(tabParam || 'stores');
+    const showSellerPricing = !isAuthenticated || Boolean(user?.has_shop);
+    const initialTab: PlanCategory =
+        tabParam && (tabParam !== 'stores' || showSellerPricing)
+            ? tabParam
+            : showSellerPricing
+                ? 'stores'
+                : 'whatsapp_search';
+    const [activeTab, setActiveTab] = useState<PlanCategory>(initialTab);
+
+    useEffect(() => {
+        if (!showSellerPricing && activeTab === 'stores') {
+            setActiveTab('whatsapp_search');
+        }
+    }, [showSellerPricing, activeTab]);
     const [plans, setPlans] = useState<WhatsAppPlan[]>(FALLBACK_PLANS);
     const [searchQuota, setSearchQuota] = useState<SearchSubscriptionStatus | null>(null);
     const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
@@ -511,19 +524,21 @@ export default function PricingPage() {
                 {/* Plan Navigation Tabs */}
                 <div className="flex justify-center mb-10 px-1">
                     <div className="bg-surface p-1.5 rounded-2xl flex flex-wrap justify-center items-center gap-1.5 border border-border shadow-sm">
-                        <button
-                            type="button"
-                            onClick={() => setActiveTab('stores')}
-                            className={cn(
-                                "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer",
-                                activeTab === 'stores'
-                                    ? "bg-primary text-white shadow-sm"
-                                    : "text-text-secondary hover:text-text hover:bg-background"
-                            )}
-                        >
-                            <Store size={16} className={activeTab === 'stores' ? "text-white" : "text-primary"} />
-                            <span>Seller Plans</span>
-                        </button>
+                        {showSellerPricing && (
+                            <button
+                                type="button"
+                                onClick={() => setActiveTab('stores')}
+                                className={cn(
+                                    "flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer",
+                                    activeTab === 'stores'
+                                        ? "bg-primary text-white shadow-sm"
+                                        : "text-text-secondary hover:text-text hover:bg-background"
+                                )}
+                            >
+                                <Store size={16} className={activeTab === 'stores' ? "text-white" : "text-primary"} />
+                                <span>Seller Plans</span>
+                            </button>
+                        )}
 
                         <button
                             type="button"
@@ -570,7 +585,7 @@ export default function PricingPage() {
                 </div>
 
                 {/* TAB 1: STORE AUTOMATION */}
-                {activeTab === 'stores' && (
+                {showSellerPricing && activeTab === 'stores' && (
                     <div>
                         {/* Billing cycle switch */}
                         <div className="flex justify-center mb-8">
