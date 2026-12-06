@@ -98,6 +98,8 @@ class APIClient {
                     AUTH_ENDPOINTS.RESEND_OTP,
                     AUTH_ENDPOINTS.FORGOT_PASSWORD,
                     AUTH_ENDPOINTS.RESET_PASSWORD,
+                    AUTH_ENDPOINTS.GOOGLE_AUTH,
+                    AUTH_ENDPOINTS.APPLE_AUTH,
                 ];
                 const isAuthRoute = authRoutes.some((r) => requestUrl.includes(r));
 

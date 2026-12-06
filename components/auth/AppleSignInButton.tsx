@@ -101,8 +101,9 @@ export function AppleSignInButton({
     };
 
     const handleAppleSignIn = async () => {
-        if (!process.env.NEXT_PUBLIC_APPLE_CLIENT_ID) {
+        if (!clientId) {
             toast.info('Apple Sign-In is configured. Set NEXT_PUBLIC_APPLE_CLIENT_ID in your web environment to connect.');
+            return;
         }
 
         if (!window.AppleID?.auth) {
