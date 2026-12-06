@@ -20,6 +20,8 @@ const mapShop = (s: any): Shop => ({
     whatsappNumber: s.phone_number || '', // Fallback
     location: s.address || s.location || '',
     region: s.region || '',
+    latitude: s.latitude != null && s.latitude !== '' ? Number(s.latitude) : undefined,
+    longitude: s.longitude != null && s.longitude !== '' ? Number(s.longitude) : undefined,
     image: s.shop_images || s.image,
     idFrontImage: s.id_card_front,
     idBackImage: s.id_card_back,
@@ -53,6 +55,8 @@ interface CreateShopData {
     owner_image?: any;
     referral_code?: string;
     images?: any[];
+    latitude?: number | string;
+    longitude?: number | string;
 }
 
 interface PaginatedResponse<T> {
@@ -125,6 +129,13 @@ export const shopApi = {
                 formData.append('referral_code', shopData.referral_code);
             }
 
+            if (shopData.latitude != null && shopData.latitude !== '') {
+                formData.append('latitude', String(shopData.latitude));
+            }
+            if (shopData.longitude != null && shopData.longitude !== '') {
+                formData.append('longitude', String(shopData.longitude));
+            }
+
             if (shopData.images && Array.isArray(shopData.images)) {
                 shopData.images.forEach((img) => {
                     formData.append('images', img);
@@ -172,8 +183,8 @@ export const shopApi = {
                     });
                 } else if (value instanceof File || value instanceof Blob) {
                     formData.append(key, value);
-                } else if (typeof value === 'string') {
-                    formData.append(key, value);
+                } else if (typeof value === 'string' || typeof value === 'number') {
+                    formData.append(key, String(value));
                 }
             });
 

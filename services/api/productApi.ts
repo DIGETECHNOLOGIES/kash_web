@@ -297,7 +297,7 @@ export const productApi = {
     },
 
     /**
-     * Search products by query
+     * Search products by query (pure SQL search, zero AI tokens)
      */
     searchProducts: async (query: string): Promise<PaginatedResponse<Product>> => {
         try {
@@ -313,6 +313,61 @@ export const productApi = {
             };
         } catch (error: any) {
             throw handleAPIError(error, 'Search Products');
+        }
+    },
+
+    /**
+     * Unified AI Smart & Visual Search (description + optional image, or image only)
+     * Uses vector embeddings, tokenization, similarity & vision — joined with Visual Search quota (10 free/mo)
+     */
+    aiSmartSearch: async (params: {
+        description?: string;
+        imageFile?: File | null;
+    }): Promise<{
+        results: Product[];
+        count: number;
+        aiReason?: string | null;
+        visualDescription?: string | null;
+        usage?: {
+            tier: string;
+            free_used: number;
+            free_limit: number;
+            free_remaining: number;
+            paid_remaining: number;
+            is_unlimited: boolean;
+        };
+    }> => {
+        const formData = new FormData();
+        if (params.description && params.description.trim()) {
+            formData.append('description', params.description.trim());
+        }
+        if (params.imageFile) {
+            formData.append('image', params.imageFile);
+        }
+
+        try {
+            const response = await apiClient.post<any>(
+                '/api/products/products/visual-search/',
+                formData
+            );
+            const data = response.data || {};
+            const results = (data.results || []).map(mapProduct);
+            return {
+                results,
+                count: data.count || results.length,
+                aiReason: data.ai_reason || null,
+                visualDescription: data.visual_description || null,
+                usage: data.usage,
+            };
+        } catch (error: any) {
+            const status = error?.response?.status;
+            const errData = error?.response?.data || {};
+            const err: any = new Error(errData.detail || error?.message || 'AI search failed');
+            err.status = status;
+            err.limitReached = status === 403 && Boolean(errData.limit_reached);
+            err.authRequired = status === 401 || Boolean(errData.auth_required);
+            err.usage = errData.usage;
+            throw err;
         }
     },
 };

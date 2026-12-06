@@ -565,7 +565,7 @@ export default function PricingPage() {
                             )}
                         >
                             <Camera size={16} className={activeTab === 'visual_search' ? "text-white" : "text-blue-500"} />
-                            <span>Visual Search</span>
+                            <span>AI &amp; Visual Search</span>
                         </button>
 
                         <button
@@ -794,10 +794,10 @@ export default function PricingPage() {
                     <div className="mb-20 max-w-5xl mx-auto">
                         <div className="text-center max-w-2xl mx-auto mb-10">
                             <h2 className="text-2xl sm:text-3xl font-black italic tracking-tighter uppercase mb-3 text-slate-900 dark:text-white">
-                                App &amp; Web <span className="text-blue-500">Visual Search</span>
+                                App &amp; Web <span className="text-blue-500">AI Smart &amp; Visual Search</span>
                             </h2>
                             <p className="text-sm text-text-secondary">
-                                Search by text alone is <strong>100% free and unlimited</strong>. Take or upload photos to instantly find identical or similar products using GPT-4o-mini Vision and OpenAI embeddings.
+                                Standard keyword search is <strong>100% free and unlimited</strong>. Use AI Smart Search (&ldquo;Describe what you want&rdquo;) and photo matching with vectors &amp; vision — includes 10 free searches every month.
                             </p>
                         </div>
 

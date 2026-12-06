@@ -18,7 +18,8 @@ import {
     CheckCircle2,
     X,
     Save,
-    Image as ImageIcon
+    Image as ImageIcon,
+    MapPin
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -49,6 +50,8 @@ export default function ShopSettingsPage() {
     });
 
     const [newImages, setNewImages] = useState<File[]>([]);
+    const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+    const [locatingGps, setLocatingGps] = useState(false);
 
     const { data: userShop, isLoading } = useQuery({
         queryKey: ['user-shop'],
@@ -61,16 +64,43 @@ export default function ShopSettingsPage() {
 
     useEffect(() => {
         if (userShop) {
+            const normalizedRegion = userShop.region === 'EN' ? 'FN' : userShop.region;
             reset({
                 name: userShop.name,
                 location: userShop.location,
-                region: userShop.region,
+                region: normalizedRegion,
                 ownerPhone: userShop.ownerPhone,
                 whatsappNumber: userShop.whatsappNumber,
                 description: userShop.description,
             });
+            if (userShop.latitude != null && userShop.longitude != null && Number.isFinite(userShop.latitude) && Number.isFinite(userShop.longitude)) {
+                setGpsCoords({ latitude: Number(userShop.latitude), longitude: Number(userShop.longitude) });
+            }
         }
     }, [userShop, reset]);
+
+    const handleCaptureGps = () => {
+        if (typeof window === 'undefined' || !navigator.geolocation) {
+            toast.error('Geolocation is not supported by your browser.');
+            return;
+        }
+        setLocatingGps(true);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setGpsCoords({
+                    latitude: Number(pos.coords.latitude.toFixed(6)),
+                    longitude: Number(pos.coords.longitude.toFixed(6)),
+                });
+                setLocatingGps(false);
+                toast.success(`Store GPS captured: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)} — click Save Changes.`);
+            },
+            () => {
+                setLocatingGps(false);
+                toast.error('Could not get your GPS location. Please allow browser location access.');
+            },
+            { enableHighAccuracy: true, timeout: 12000 }
+        );
+    };
 
     const updateMutation = useMutation({
         mutationFn: (data: any) => shopApi.updateShop(userShop!.id, data),
@@ -119,6 +149,7 @@ export default function ShopSettingsPage() {
             ...data,
             phone_number: data.ownerPhone,
             address: data.location,
+            ...(gpsCoords ? { latitude: gpsCoords.latitude.toFixed(6), longitude: gpsCoords.longitude.toFixed(6) } : {}),
         };
 
         if (files.shop) payload.shop_images = files.shop;
@@ -170,7 +201,7 @@ export default function ShopSettingsPage() {
                                     <option value="SW">South-West</option>
                                     <option value="W">West</option>
                                     <option value="N">North</option>
-                                    <option value="EN">Far-North</option>
+                                    <option value="FN">Far-North</option>
                                     <option value="AD">Adamawa</option>
                                     <option value="E">East</option>
                                     <option value="S">South</option>
@@ -180,6 +211,26 @@ export default function ShopSettingsPage() {
                                 <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary">WhatsApp</label>
                                 <input {...register('whatsappNumber')} className="w-full h-12 rounded-xl bg-background border border-border px-4 font-bold italic focus:border-primary focus:outline-none" />
                             </div>
+                        </div>
+                        <div className="mt-6 p-4 rounded-2xl border border-border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p className="text-xs font-black uppercase tracking-widest text-foreground">Store GPS Coordinates</p>
+                                <p className="text-xs text-text-secondary mt-1">
+                                    {gpsCoords
+                                        ? `Pinned: ${gpsCoords.latitude.toFixed(5)}, ${gpsCoords.longitude.toFixed(5)}`
+                                        : 'No GPS coordinates saved yet — click while at your store to pin your exact location.'}
+                                </p>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handleCaptureGps}
+                                disabled={locatingGps}
+                                className="rounded-xl shrink-0 text-xs font-black uppercase"
+                            >
+                                <MapPin size={15} className="mr-2" />
+                                {locatingGps ? 'Locating…' : gpsCoords ? 'Update GPS' : 'Use Current GPS'}
+                            </Button>
                         </div>
                         <div className="mt-6 space-y-2">
                             <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary">Description</label>

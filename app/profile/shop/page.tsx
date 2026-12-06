@@ -67,12 +67,37 @@ export default function ShopManagePage() {
     const { user } = useAuthStore();
     const queryClient = useQueryClient();
     const [isRegistering, setIsRegistering] = useState(true);
+    const [gpsCoords, setGpsCoords] = useState<{ latitude: number; longitude: number } | null>(null);
+    const [locatingGps, setLocatingGps] = useState(false);
     const [files, setFiles] = useState<{ [key: string]: File | null }>({
         idFront: null,
         idBack: null,
         owner: null,
         shop: null,
     });
+
+    const handleCaptureGps = () => {
+        if (typeof window === 'undefined' || !navigator.geolocation) {
+            toast.error('Geolocation is not supported by your browser.');
+            return;
+        }
+        setLocatingGps(true);
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                setGpsCoords({
+                    latitude: Number(pos.coords.latitude.toFixed(6)),
+                    longitude: Number(pos.coords.longitude.toFixed(6)),
+                });
+                setLocatingGps(false);
+                toast.success(`GPS pinned: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`);
+            },
+            () => {
+                setLocatingGps(false);
+                toast.error('Could not get your GPS location. Please allow browser location access.');
+            },
+            { enableHighAccuracy: true, timeout: 12000 }
+        );
+    };
 
     React.useEffect(() => {
         if (user) {
@@ -184,6 +209,7 @@ export default function ShopManagePage() {
             shop_images: files.shop,
             address: data.location,
             email: user?.email || '',
+            ...(gpsCoords ? { latitude: gpsCoords.latitude.toFixed(6), longitude: gpsCoords.longitude.toFixed(6) } : {}),
         };
         // Referral feature temporarily disabled
         // if (data.referral_code && typeof data.referral_code === 'string' && data.referral_code.trim()) {
@@ -256,6 +282,26 @@ export default function ShopManagePage() {
                                     </div>
                                 )}
                                 */}
+                            </div>
+                            <div className="mt-8 p-4 rounded-2xl border border-border bg-background flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                <div>
+                                    <p className="text-xs font-black uppercase tracking-widest text-foreground">Store GPS Coordinates</p>
+                                    <p className="text-xs text-text-secondary mt-1">
+                                        {gpsCoords
+                                            ? `Pinned: ${gpsCoords.latitude.toFixed(5)}, ${gpsCoords.longitude.toFixed(5)}`
+                                            : 'Pin your store location while at your shop so nearby buyers see accurate distances.'}
+                                    </p>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={handleCaptureGps}
+                                    disabled={locatingGps}
+                                    className="rounded-xl shrink-0 text-xs font-black uppercase"
+                                >
+                                    <MapPin size={15} className="mr-2" />
+                                    {locatingGps ? 'Locating…' : gpsCoords ? 'Update GPS' : 'Use Current GPS'}
+                                </Button>
                             </div>
                             <div className="mt-8 space-y-2">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-text-secondary ml-1">Shop Description</label>
