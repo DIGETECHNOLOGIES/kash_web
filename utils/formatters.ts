@@ -76,9 +76,8 @@ export const formatError = (error: any): string => {
 }
 
 export const formatImageUrl = (url: any): string => {
-    const CONTABO_HOST = 'https://eu2.contabostorage.com';
     const CONTABO_NAMESPACE = '9c9ad2677b6747cdb1d33e49a634f65e:kashdev';
-    const CONTABO_PUBLIC_BASE = `${CONTABO_HOST}/${CONTABO_NAMESPACE}`;
+    const BASE_URL = API_CONFIG.BASE_URL.replace(/\/+$/, '');
 
     const resolveInput = (value: any): string | undefined => {
         if (!value) return undefined;
@@ -118,7 +117,7 @@ export const formatImageUrl = (url: any): string => {
             clean = clean.slice('kashdev/'.length);
         }
 
-        if (clean.startsWith('media/')) {
+        while (clean.startsWith('media/')) {
             clean = clean.slice('media/'.length);
         }
 
@@ -126,12 +125,12 @@ export const formatImageUrl = (url: any): string => {
     };
 
     const isLikelyMediaPath = (path: string): boolean => {
-        return /^(messages|profiles|shop_images|verification_documents|products|shops|users|reviews|wallet|uploads|banners)\//.test(path);
+        return /^(messages|profiles|shop_images|shop_additional_images|verification_documents|products|shops|users|reviews|wallet|uploads|banners)\//.test(path);
     };
 
-    const toPublicContaboUrl = (pathValue: string): string => {
+    const toLocalMediaUrl = (pathValue: string): string => {
         const normalized = normalizeStoragePath(pathValue);
-        return `${CONTABO_PUBLIC_BASE}/${normalized}`;
+        return `${BASE_URL}/media/${normalized}`;
     };
 
     if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://')) {
@@ -139,18 +138,10 @@ export const formatImageUrl = (url: any): string => {
             const parsed = new URL(rawUrl);
             const host = parsed.hostname.toLowerCase();
             const normalizedPath = normalizeStoragePath(parsed.pathname);
-            const isKnownMediaHost =
-                host.includes('contabostorage.com') ||
-                host.includes('api.digetech.org') ||
-                host.includes('localhost') ||
-                host === '127.0.0.1';
 
-            if (host.includes('contabostorage.com')) {
-                return toPublicContaboUrl(parsed.pathname);
-            }
-
-            if (isKnownMediaHost && (parsed.pathname.includes('/media/') || parsed.pathname.includes('/messages/') || isLikelyMediaPath(normalizedPath))) {
-                return toPublicContaboUrl(parsed.pathname);
+            // Rewrite any legacy Contabo URLs to the local VPS media endpoint
+            if (host.includes('contabostorage.com') && normalizedPath) {
+                return toLocalMediaUrl(parsed.pathname);
             }
 
             return rawUrl;
@@ -160,10 +151,10 @@ export const formatImageUrl = (url: any): string => {
     }
 
     const normalizedRelative = normalizeStoragePath(rawUrl);
-    if (rawUrl.startsWith('/media/') || rawUrl.includes('/messages/') || rawUrl.startsWith('media/') || rawUrl.startsWith('messages/') || isLikelyMediaPath(normalizedRelative)) {
-        return toPublicContaboUrl(rawUrl);
+    if (normalizedRelative && (rawUrl.startsWith('/media/') || rawUrl.includes('/messages/') || rawUrl.startsWith('media/') || rawUrl.startsWith('messages/') || isLikelyMediaPath(normalizedRelative))) {
+        return toLocalMediaUrl(rawUrl);
     }
 
     const cleanRelative = rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
-    return `${API_CONFIG.BASE_URL}${cleanRelative}`;
+    return `${BASE_URL}${cleanRelative}`;
 };

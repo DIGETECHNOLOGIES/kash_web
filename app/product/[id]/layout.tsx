@@ -43,7 +43,7 @@ function resolveImageUrl(input: any): string {
   if (!url) return fallback;
   if (url.startsWith('http')) return url;
   if (url.startsWith('/media/')) return `https://api.digetech.org${url}`;
-  return `https://eu2.contabostorage.com/9c9ad2677b6747cdb1d33e49a634f65e:kashdev/${url}`;
+  return `https://api.digetech.org/media/${url.replace(/^\/+/, '').replace(/^media\//, '')}`;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
